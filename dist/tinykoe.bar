@@ -1,0 +1,3897 @@
+<bar protocol-version="0" min-app-version="0.5.6" id="tinykoe" title="TinyKoe" version="0.1.0"
+  description="Minimal press-to-talk dictation powered by Gemini, Doubao ASR, and OpenAI."
+  category="productivity" icon="ri:voiceprint-line" keep-alive="true" overlay="true"
+  open-mode="flyout" material="solid"
+  homepage="https://github.com/miantiao-me/tinykoe.bar" license="Apache-2.0">
+  <locale lang="zh-Hans" title="TinyKoe" description="极简按键语音听写，支持 Gemini、豆包 ASR 和 OpenAI。" />
+  <permissions>
+    <microphone />
+    <text-input />
+    <input-context />
+    <desktop feature="audio" access="control" />
+    <network origin="https://esm.sh" />
+    <network origin="https://generativelanguage.googleapis.com" />
+    <network origin="https://openspeech.bytedance.com" />
+    <network origin="https://api.openai.com" />
+  </permissions>
+  <inputs>
+    <input name="shortcut" type="shortcut" label="Dictation shortcut" default="" placeholder="Alt+Space"
+           help="Pick a standalone modifier or record a key combination. Press Esc during dictation to cancel.">
+      <locale lang="zh-Hans" label="听写快捷键" placeholder="Alt+Space"
+              help="可选择单修饰键或录制组合键。听写过程中按 Esc 随时取消。" />
+      <option value="RightAlt" label="Right Option / Alt"><locale lang="zh-Hans" label="右 Option / Alt" /></option>
+      <option value="Fn" label="Fn / Globe"><locale lang="zh-Hans" label="Fn / 地球键" /></option>
+      <option value="RightCtrl" label="Right Ctrl"><locale lang="zh-Hans" label="右 Ctrl" /></option>
+      <option value="LeftAlt" label="Left Option / Alt"><locale lang="zh-Hans" label="左 Option / Alt" /></option>
+      <option value="LeftCtrl" label="Left Ctrl"><locale lang="zh-Hans" label="左 Ctrl" /></option>
+      <option value="RightCmd" label="Right Command"><locale lang="zh-Hans" label="右 Command" /></option>
+      <option value="LeftCmd" label="Left Command"><locale lang="zh-Hans" label="左 Command" /></option>
+      <option value="RightShift" label="Right Shift"><locale lang="zh-Hans" label="右 Shift" /></option>
+      <option value="LeftShift" label="Left Shift"><locale lang="zh-Hans" label="左 Shift" /></option>
+    </input>
+    <input name="triggerMode" type="select" label="Trigger mode" default="hold"
+           help="Hold to talk ignores taps shorter than 200 ms. Double-tap starts on two quick taps and finishes on one tap.">
+      <locale lang="zh-Hans" label="触发方式"
+              help="按住模式会自动忽略短于 200 ms 的误触；双击模式快速连按两次开始、单击一次结束。" />
+      <option value="hold" label="Hold"><locale lang="zh-Hans" label="按住说话" /></option>
+      <option value="tap" label="Tap"><locale lang="zh-Hans" label="单击开始/结束" /></option>
+      <option value="double-tap" label="Double-tap"><locale lang="zh-Hans" label="双击开始" /></option>
+    </input>
+    <input name="engine" type="select" label="Speech engine" default="gemini"
+           help="Bring your own API key for Gemini, Doubao ASR, or OpenAI. You can also switch engines from the panel or tray menu.">
+      <locale lang="zh-Hans" label="语音识别引擎"
+              help="自带 Gemini、豆包 ASR 或 OpenAI API Key。也可在面板或菜单栏右键菜单中随时切换。" />
+      <option value="gemini" label="Gemini"><locale lang="zh-Hans" label="Gemini" /></option>
+      <option value="doubao" label="Doubao ASR"><locale lang="zh-Hans" label="豆包 ASR" /></option>
+      <option value="openai" label="OpenAI"><locale lang="zh-Hans" label="OpenAI" /></option>
+    </input>
+    <input name="geminiApiKey" type="secret" label="Gemini API key"
+           help="From Google AI Studio. Google does not retain dictation recordings or transcripts.">
+      <locale lang="zh-Hans" label="Gemini API Key"
+              help="在 Google AI Studio 获取。请求不会在 Google 侧留存听写记录。" />
+    </input>
+    <input name="geminiModel" type="select" label="Gemini model" default="gemini-transcribe-live-1"
+           help="Live streams text while you speak; gemini-transcribe-1 uploads audio on release at lower cost.">
+      <locale lang="zh-Hans" label="Gemini 模型"
+              help="Live 模型边说边出字；gemini-transcribe-1 松开后上传整段音频，单价更低。" />
+      <option value="gemini-transcribe-live-1" label="gemini-transcribe-live-1 (Live)">
+        <locale lang="zh-Hans" label="gemini-transcribe-live-1（实时流式）" />
+      </option>
+      <option value="gemini-transcribe-1" label="gemini-transcribe-1 (Upload)">
+        <locale lang="zh-Hans" label="gemini-transcribe-1（松开上传）" />
+      </option>
+    </input>
+    <input name="doubaoApiKey" type="secret" label="Doubao ASR API key"
+           help="Volcengine Streaming ASR 2.0 key. Keys starting with ark- automatically use Agent Plan; others use Pay-as-you-go.">
+      <locale lang="zh-Hans" label="豆包 ASR API Key"
+              help="火山引擎流式语音识别 2.0 密钥。以 ark- 开头自动走 Agent Plan，其余走按量付费。" />
+    </input>
+    <input name="openaiApiKey" type="secret" label="OpenAI API key"
+           help="From platform.openai.com. Used for gpt-live-transcribe and gpt-transcribe.">
+      <locale lang="zh-Hans" label="OpenAI API Key"
+              help="在 OpenAI 平台获取，用于 gpt-live-transcribe 与 gpt-transcribe。" />
+    </input>
+    <input name="openaiModel" type="select" label="OpenAI model" default="gpt-live-transcribe"
+           help="Live streams text while you speak; gpt-transcribe uploads audio on release for highest accuracy.">
+      <locale lang="zh-Hans" label="OpenAI 模型"
+              help="Live 模型实时出字；gpt-transcribe 松开后上传音频，准确率更高。" />
+      <option value="gpt-live-transcribe" label="gpt-live-transcribe (Live)">
+        <locale lang="zh-Hans" label="gpt-live-transcribe（实时流式）" />
+      </option>
+      <option value="gpt-transcribe" label="gpt-transcribe (Upload)">
+        <locale lang="zh-Hans" label="gpt-transcribe（松开上传）" />
+      </option>
+    </input>
+    <input name="sendWindowContext" type="bool" label="Send window context" default="true"
+           help="Sends nearby cursor text and window title to Doubao ASR and OpenAI. Never reads password fields. Requires Input Context permission.">
+      <locale lang="zh-Hans" label="发送窗口上下文"
+              help="向豆包 ASR 与 OpenAI 发送光标附近文字和窗口标题，永不读取密码框。需在隐私中开启输入上下文权限。" />
+    </input>
+    <input name="includeScreenshot" type="bool" label="Include window screenshot" default="false"
+           help="Doubao ASR only. Attaches a compressed active window screenshot when macOS Screen Recording access is granted.">
+      <locale lang="zh-Hans" label="附带窗口截图"
+              help="仅豆包 ASR 生效。需开启输入上下文与系统屏幕录制权限。" />
+    </input>
+    <input name="hotwords" type="string" multiline="true" label="Hotwords" placeholder="TinyKoe&#10;Metrix.Bar"
+           help="One term per line. Sent to Gemini, Doubao ASR, and OpenAI (inline streaming budget ~100 tokens).">
+      <locale lang="zh-Hans" label="热词列表" placeholder="TinyKoe&#10;Metrix.Bar"
+              help="每行一个词，支持 Gemini、豆包 ASR 和 OpenAI（流式接口预算约 100 tokens）。" />
+    </input>
+    <input name="spaceBetweenCJKAndLatin" type="bool" label="Space between Chinese and English" default="true"
+           help="Adds a space where CJK text touches Latin letters or digits without padding punctuation.">
+      <locale lang="zh-Hans" label="中英文自动加空格"
+              help="在中日文与英文字母或数字相邻处自动补空格，不改动标点符号。" />
+    </input>
+    <input name="pressReturnAfterPaste" type="bool" label="Press Return after insertion" default="false"
+           help="Sends Return to the same focused field 150 ms after inserting text, useful in chat apps.">
+      <locale lang="zh-Hans" label="写入后自动按回车"
+              help="文本写入原输入框 150 ms 后复核焦点并发送回车键，适合聊天场景。" />
+    </input>
+    <input name="soundEffects" type="bool" label="Sound effects" default="true"
+           help="Play subtle audio cues on start, completion, and errors.">
+      <locale lang="zh-Hans" label="提示音"
+              help="开始录音、完成写入或出错时播放轻量提示音。" />
+    </input>
+    <input name="muteWhileRecording" type="bool" label="Mute audio while recording" default="false"
+           help="Temporarily mutes the default system audio output while recording and restores it automatically.">
+      <locale lang="zh-Hans" label="录音时静音系统音频"
+              help="录音期间临时静音默认输出设备，停止或中断后由宿主自动恢复。" />
+    </input>
+  </inputs>
+  <docs>1. Add your API key for Gemini (default), Doubao ASR, or OpenAI in Settings and click Test in the Provider tab.
+2. Open Privacy (shield icon) to allow Microphone access, Text Insertion, and optionally Input Context.
+3. Choose a shortcut and trigger mode (Hold, Tap, or Double-tap), speak, and TinyKoe inserts your transcript where you are typing.
+    <locale lang="zh-Hans">1. 在设置中填入 Gemini（默认）、豆包 ASR 或 OpenAI 的 API Key，并在「引擎」页点击连通测试验证连通性。
+2. 点击顶栏盾牌图标进入「隐私」允许麦克风、写入文字及可选的输入上下文权限。
+3. 配置快捷键与触发方式（按住/单击/双击），开口说话即可将结果直接写入当前输入框。</locale>
+  </docs>
+  <script apis="app audio clipboard crypto desktop localStorage match-media shortcut websocket"><![CDATA[
+import { gunzipSync, gzipSync } from "https://esm.sh/fflate@0.8.4?bundle&target=es2022";
+// src/ui.ts
+function h(type, props = {}, ...children) {
+	return {
+		type,
+		props,
+		children: children.filter((child) => Boolean(child))
+	};
+}
+function clamp01(value) {
+	return Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+}
+function translate(zh) {
+	return (en, cn) => zh ? cn : en;
+}
+function plural(count, singular, pluralForm = `${singular}s`) {
+	return `${count.toLocaleString()} ${count === 1 ? singular : pluralForm}`;
+}
+function detectZh(locale) {
+	if (!locale) return false;
+	const cleaned = locale.split(".")[0]?.trim() ?? "";
+	return /^zh(?:$|[-_](?:hans|cn|sg)(?:[-_]|$))/i.test(cleaned);
+}
+function formatError(raw, zh, secret = "") {
+	let msg = raw.trim();
+	if (secret && secret.length >= 4) msg = msg.split(secret).join("[redacted]");
+	msg = msg.replace(/([?&]key=)[^&\s]+/gi, "$1[redacted]").replace(/(Bearer\s+)\S+/gi, "$1[redacted]");
+	if (!zh) return msg;
+	return {
+		"Missing API key": "未配置 API Key",
+		"Invalid API key": "API Key 无效",
+		"Connection timed out": "连接超时，请检查网络或代理设置",
+		"Timed out waiting for server response": "等待服务端响应超时",
+		"No response from server": "服务端未响应",
+		"Gemini did not answer in time": "Gemini 响应超时",
+		"Connection closed before setup completed": "初始化完成前连接已断开",
+		"Connection closed": "连接已关闭",
+		"Connection failed": "连接失败",
+		"Failed to connect to speech engine": "连接语音引擎失败",
+		"Transcription failed": "语音识别失败",
+		"Recording is too long to transcribe (25 MB limit)": "录音超出单次上传上限（25 MB）",
+		"Unexpected response from Gemini": "Gemini 返回了非预期响应",
+		"Unexpected response from OpenAI": "OpenAI 返回了非预期响应"
+	}[msg] ?? msg;
+}
+function divider(inset = 0) {
+	if (inset > 0) return h("Box", {
+		fillWidth: true,
+		padding: [0, inset],
+		shrink: 0
+	}, h("Box", {
+		fillWidth: true,
+		height: 1,
+		background: "border"
+	}));
+	return h("Box", {
+		fillWidth: true,
+		height: 1,
+		background: "border",
+		shrink: 0
+	});
+}
+function theme(dark) {
+	return {
+		theme: dark ? "dark" : "light",
+		themeColors: dark ? {
+			textMuted: "#9AA4B2",
+			danger: "#F87171",
+			warning: "#FBBF24",
+			success: "#2DD4BF",
+			accent: "#2DD4BF",
+			accentHover: "#5EEAD4",
+			accentPressed: "#14B8A6",
+			accentText: "#042F2E",
+			selection: "#134E4A",
+			focus: "#2DD4BF"
+		} : {
+			textMuted: "#57606A",
+			danger: "#C62828",
+			warning: "#B45309",
+			success: "#0F766E",
+			accent: "#0F766E",
+			accentHover: "#0D645D",
+			accentPressed: "#0A524C",
+			accentText: "#FFFFFF",
+			selection: "#CCFBF1",
+			focus: "#0F766E"
+		},
+		textColor: "text",
+		background: "transparent",
+		fontSize: 13
+	};
+}
+var line = {
+	singleLine: true,
+	ellipsis: "…",
+	minWidth: 0
+};
+var caption = {
+	fontSize: 12,
+	textColor: "textMuted",
+	lineHeight: 1.45,
+	wrap: true
+};
+var body = {
+	fillWidth: true,
+	grow: 1,
+	minHeight: 0
+};
+function text(content, props = {}) {
+	return h("Text", {
+		text: content,
+		...props
+	});
+}
+function icon(name, size = 15, color) {
+	return h("Icon", {
+		name: `ri:${name}`,
+		width: size,
+		height: size,
+		shrink: 0,
+		...color && { textColor: color }
+	});
+}
+function row(props, ...children) {
+	return h("Row", {
+		alignItems: "center",
+		gap: 8,
+		...props
+	}, ...children);
+}
+var interactive = {
+	cursor: "pointer",
+	radius: 8,
+	background: "transparent",
+	focusRingColor: "focus",
+	hover: {
+		background: "surfaceHover",
+		textColor: "text"
+	},
+	pressed: { background: "surfacePressed" }
+};
+function tool(name, label, onClick, tooltip = label, size = 28) {
+	return h("ButtonBase", {
+		...interactive,
+		label,
+		tooltip,
+		hover: {
+			background: "text/8",
+			textColor: "text"
+		},
+		pressed: {
+			background: "text/14",
+			textColor: "text"
+		},
+		width: size,
+		height: size,
+		textColor: "textMuted",
+		onClick
+	}, icon(name, size <= 24 ? 14 : 15));
+}
+function button(captionText, onClick, options = {}) {
+	const disabled = options.disabled === true;
+	const tone = disabled && options.primary ? {
+		background: "surfacePressed",
+		border: [1, "border"],
+		textColor: "textMuted"
+	} : options.primary ? {
+		background: "accent",
+		textColor: "accentText",
+		...!disabled && {
+			hover: { background: "accentHover" },
+			pressed: { background: "accentPressed" }
+		}
+	} : options.danger ? {
+		background: "danger",
+		textColor: "accentText",
+		...!disabled && {
+			hover: { opacity: .88 },
+			pressed: { opacity: .76 }
+		}
+	} : options.subtle ? {
+		background: "surfaceHover",
+		border: [1, "border"],
+		...disabled ? { textColor: "textMuted" } : {
+			hover: {
+				background: "surfacePressed",
+				textColor: "text"
+			},
+			pressed: { opacity: .82 }
+		}
+	} : {};
+	return h("ButtonBase", {
+		radius: 8,
+		background: "transparent",
+		focusRingColor: "focus",
+		...!disabled && interactive,
+		label: options.label ?? captionText,
+		padding: options.compact ? [4, 10] : [6, 13],
+		minHeight: options.compact ? 26 : 31,
+		gap: 6,
+		fontWeight: 600,
+		...options.autoFocus && { autoFocus: true },
+		...disabled ? {
+			disabled: true,
+			dimDisabled: false,
+			opacity: .68
+		} : {},
+		...tone,
+		onClick
+	}, options.icon ? icon(options.icon, options.compact ? 14 : 15) : null, text(captionText, {
+		...line,
+		fontSize: options.compact ? 12 : 13
+	}));
+}
+function badge(label, color = "textMuted", bg = "surfaceHover") {
+	return h("Box", {
+		padding: [2, 7],
+		radius: 6,
+		background: bg,
+		shrink: 0
+	}, text(label, {
+		fontSize: 11,
+		fontWeight: 600,
+		textColor: color,
+		singleLine: true
+	}));
+}
+function surfaceGroup(props, ...children) {
+	return h("Column", {
+		fillWidth: true,
+		radius: 10,
+		background: "surfaceHover",
+		border: [1, "border"],
+		...props
+	}, ...children);
+}
+function segmentedControl(items, fillWidth = false) {
+	return h("Row", {
+		padding: fillWidth ? 3 : 2,
+		gap: fillWidth ? 3 : 2,
+		radius: fillWidth ? 9 : 8,
+		background: "surfaceHover",
+		border: [1, "border"],
+		...fillWidth ? { fillWidth: true } : { shrink: 0 }
+	}, ...items.map((item) => h("ButtonBase", {
+		...interactive,
+		label: item.label,
+		...fillWidth ? {
+			grow: 1,
+			minHeight: 28
+		} : {
+			minHeight: 24,
+			padding: [3, 11]
+		},
+		radius: 6,
+		background: item.selected ? "surface" : "transparent",
+		...item.selected && { border: [1, "border"] },
+		textColor: item.selected ? "text" : "textMuted",
+		hover: {
+			background: item.selected ? "surface" : "text/5",
+			textColor: "text"
+		},
+		pressed: { opacity: .85 },
+		onClick: item.onClick
+	}, item.dot ? row({ gap: 5 }, text(item.label, {
+		fontSize: fillWidth ? 12 : 11.5,
+		fontWeight: item.selected ? 600 : 500,
+		singleLine: true
+	}), h("Box", {
+		width: 5,
+		height: 5,
+		radius: 2.5,
+		background: "accent"
+	})) : text(item.label, {
+		fontSize: fillWidth ? 12 : 11.5,
+		fontWeight: item.selected ? 600 : 500,
+		singleLine: true
+	}))));
+}
+function confirmDialog(zh, title, message, verb, resolve, danger = false) {
+	const cancel = zh ? "取消" : "Cancel";
+	return h("DialogBase", {
+		key: `confirm-${title}`,
+		open: true,
+		onOpenChange: (open) => {
+			if (!open) resolve(false);
+		}
+	}, h("Part", {
+		name: "backdrop",
+		background: "#00000080"
+	}), h("Part", {
+		name: "panel",
+		role: "alertDialog",
+		label: title,
+		width: 328,
+		padding: 18,
+		gap: 10,
+		radius: 12,
+		background: "surface",
+		border: [1, "border"],
+		shortcuts: { Escape: () => resolve(false) }
+	}, text(title, {
+		fontSize: 15,
+		fontWeight: 600,
+		wrap: true
+	}), text(message, {
+		...caption,
+		fontSize: 13
+	}), row({
+		fillWidth: true,
+		paddingTop: 6,
+		gap: 8
+	}, h("Spacer"), button(cancel, () => resolve(false), {
+		subtle: true,
+		autoFocus: true
+	}), button(verb, () => resolve(true), danger ? { danger: true } : { primary: true }))));
+}
+function engineLabel(engine, zh) {
+	switch (engine) {
+		case "gemini": return "Gemini";
+		case "doubao": return zh ? "豆包 ASR" : "Doubao ASR";
+		case "openai": return "OpenAI";
+	}
+}
+function triggerModeLabel(mode, zh) {
+	switch (mode) {
+		case "hold": return zh ? "按住说话" : "Hold";
+		case "tap": return zh ? "单击开关" : "Tap";
+		case "double-tap": return zh ? "双击开始" : "Double-tap";
+	}
+}
+function activeModelLabel(engine, geminiModel, openaiModel, doubaoPlan, zh) {
+	if (engine === "gemini") return geminiModel;
+	if (engine === "openai") return openaiModel;
+	if (doubaoPlan === "agent-plan") return "Agent Plan";
+	if (doubaoPlan === "pay-as-you-go") return zh ? "按量付费" : "Pay-as-you-go";
+	return "ASR 2.0";
+}
+var SHORTCUT_MODIFIERS = {
+	RightAlt: {
+		side: "Right",
+		mac: "⌥",
+		pc: "Alt"
+	},
+	LeftAlt: {
+		side: "Left",
+		mac: "⌥",
+		pc: "Alt"
+	},
+	RightCtrl: {
+		side: "Right",
+		mac: "⌃",
+		pc: "Ctrl"
+	},
+	LeftCtrl: {
+		side: "Left",
+		mac: "⌃",
+		pc: "Ctrl"
+	},
+	RightCmd: {
+		side: "Right",
+		mac: "⌘",
+		pc: "⌘"
+	},
+	LeftCmd: {
+		side: "Left",
+		mac: "⌘",
+		pc: "⌘"
+	},
+	RightShift: {
+		side: "Right",
+		mac: "⇧",
+		pc: "Shift"
+	},
+	LeftShift: {
+		side: "Left",
+		mac: "⇧",
+		pc: "Shift"
+	}
+};
+function formatShortcutLabel(shortcut, zh) {
+	if (shortcut === "Fn") return zh ? "Fn / 地球键" : "Fn";
+	const spec = SHORTCUT_MODIFIERS[shortcut];
+	if (!spec) return shortcut;
+	const key = $metrix.platform === "darwin" ? spec.mac : spec.pc;
+	return `${zh ? spec.side === "Right" ? "右" : "左" : spec.side} ${key}`;
+}
+// src/delivery.ts
+async function queryInsertionStatus() {
+	if ($metrix.platform === "linux") return "unsupported";
+	if (!await $metrix.caniuse("input.captureTarget")) return "disabled";
+	return await $metrix.system("input.textPermission").catch(() => void 0) === "denied" ? "needsAccess" : "ready";
+}
+function canCaptureTarget(status) {
+	return status === "ready" || status === "needsAccess";
+}
+function releaseTarget(token) {
+	if (token) $metrix.system("input.releaseTarget", { token }).catch(() => {});
+}
+/**
+* Inserts the final transcript into the captured input target when permitted,
+* falling back to clipboard copy and building localized panel/HUD feedback.
+*/
+async function deliverTranscript(opts) {
+	const t = translate(opts.zh);
+	let pasted = false;
+	let insertion = opts.insertion;
+	if (opts.viaShortcut && opts.targetToken && canCaptureTarget(insertion)) {
+		try {
+			await $metrix.system("input.insertText", {
+				token: opts.targetToken,
+				text: opts.text,
+				...opts.pressReturn && { pressReturn: true }
+			});
+			pasted = true;
+		} catch {
+			pasted = false;
+		}
+		insertion = pasted ? "ready" : await queryInsertionStatus();
+	} else releaseTarget(opts.targetToken);
+	let copied = false;
+	if (!pasted) copied = await navigator.clipboard.writeText(opts.text).then(() => true, () => false);
+	const status = pasted ? opts.partial ? "partial-pasted" : "pasted" : opts.partial ? "partial-copied" : "copied";
+	const notice = pasted ? opts.partial ? t("Inserted partial result.", "已写入部分识别结果。") : "" : copied ? opts.partial ? t("Copied partial result to clipboard.", "已复制部分识别结果到剪贴板。") : t("Copied to clipboard.", "已复制到剪贴板。") : t("Result ready to copy from TinyKoe.", "识别完成，请在 TinyKoe 复制结果。");
+	const pill = {
+		kind: status,
+		message: pasted ? opts.partial ? t("Pasted partial result", "已写入部分结果") : t("Pasted", "已写入") : opts.partial ? t("Copied partial result", "已复制部分结果") : t("Copied", "已复制")
+	};
+	return {
+		insertion,
+		status,
+		notice,
+		pill
+	};
+}
+// src/providers/doubao-frame.ts
+var MSG_FULL_CLIENT_REQUEST = 1;
+var MSG_AUDIO_ONLY = 2;
+var MSG_FULL_SERVER_RESPONSE = 9;
+var MSG_ERROR = 15;
+var FLAG_NONE = 0;
+var FLAG_HAS_SEQUENCE = 1;
+var FLAG_LAST_PACKET = 2;
+var SERIAL_NONE = 0;
+var SERIAL_JSON = 1;
+var COMPRESS_GZIP = 1;
+var encoder = new TextEncoder();
+var decoder = new TextDecoder();
+function buildFrame(msgType, flags, serialization, compression, payload) {
+	const frame = new Uint8Array(new ArrayBuffer(8 + payload.byteLength));
+	frame[0] = 17;
+	frame[1] = msgType << 4 | flags;
+	frame[2] = serialization << 4 | compression;
+	frame[3] = 0;
+	new DataView(frame.buffer).setUint32(4, payload.byteLength, false);
+	frame.set(payload, 8);
+	return frame;
+}
+function buildFullClientRequest(json) {
+	const raw = encoder.encode(JSON.stringify(json));
+	return buildFrame(MSG_FULL_CLIENT_REQUEST, FLAG_NONE, SERIAL_JSON, COMPRESS_GZIP, gzipSync(raw));
+}
+function buildAudioFrame(pcm, isLast) {
+	const compressed = gzipSync(pcm);
+	return buildFrame(MSG_AUDIO_ONLY, isLast ? FLAG_LAST_PACKET : FLAG_NONE, SERIAL_NONE, COMPRESS_GZIP, compressed);
+}
+function parseServerMessage(data) {
+	if (data.byteLength < 4) throw new Error("Binary frame too short");
+	const b0 = data[0] ?? 0;
+	const b1 = data[1] ?? 0;
+	const b2 = data[2] ?? 0;
+	const headerBytes = (b0 & 15) * 4;
+	if (headerBytes < 4 || headerBytes > data.byteLength) throw new Error("Invalid binary frame header size");
+	const msgType = b1 >> 4 & 15;
+	const flags = b1 & 15;
+	const serialization = b2 >> 4 & 15;
+	const compression = b2 & 15;
+	const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+	let offset = headerBytes;
+	switch (msgType) {
+		case MSG_FULL_SERVER_RESPONSE: {
+			if ((flags & FLAG_HAS_SEQUENCE) !== 0) {
+				if (data.byteLength < offset + 4) throw new Error("Missing sequence field");
+				offset += 4;
+			}
+			const isLast = (flags & FLAG_LAST_PACKET) !== 0;
+			if (data.byteLength < offset + 4) throw new Error("Missing payload size");
+			const payloadSize = view.getUint32(offset, false);
+			offset += 4;
+			if (payloadSize > data.byteLength - offset) throw new Error("Incomplete payload");
+			const rawPayload = data.subarray(offset, offset + payloadSize);
+			const bytes = compression === COMPRESS_GZIP ? gunzipSync(rawPayload) : rawPayload;
+			let json = {};
+			if (serialization === SERIAL_JSON && bytes.byteLength > 0) {
+				const parsed = JSON.parse(decoder.decode(bytes));
+				if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) json = parsed;
+			}
+			return {
+				type: "response",
+				json,
+				isLast
+			};
+		}
+		case MSG_ERROR: {
+			let code = 0;
+			if (data.byteLength >= offset + 4) {
+				code = view.getUint32(offset, false);
+				offset += 4;
+			}
+			let message = "";
+			if (data.byteLength >= offset + 4) {
+				const msgSize = view.getUint32(offset, false);
+				offset += 4;
+				if (msgSize <= data.byteLength - offset) message = decoder.decode(data.subarray(offset, offset + msgSize));
+			}
+			return {
+				type: "error",
+				code,
+				message
+			};
+		}
+		default: throw new Error(`Unknown binary message type: ${msgType}`);
+	}
+}
+// src/providers/provider.ts
+function emptyContext(hotwords = []) {
+	return {
+		texts: [],
+		hotwords
+	};
+}
+function isContextEmpty(context) {
+	return context.texts.length === 0 && !context.imageDataURL && context.hotwords.length === 0;
+}
+function detectDoubaoPlan(apiKey) {
+	return apiKey.trim().toLowerCase().startsWith("ark-") ? "agent-plan" : "pay-as-you-go";
+}
+function engineSupportsWindowContext(engine) {
+	return engine === "doubao" || engine === "openai";
+}
+function engineSupportsScreenshot(engine) {
+	return engine === "doubao";
+}
+function engineStreamsLive(engine, geminiModel, openaiModel) {
+	if (engine === "doubao") return true;
+	if (engine === "gemini") return geminiModel === "gemini-transcribe-live-1";
+	return openaiModel === "gpt-live-transcribe";
+}
+function toErrorMessage(err) {
+	return err instanceof Error ? err.message : String(err);
+}
+async function fetchNoRedirect(fetchFn, url, init) {
+	const res = await fetchFn(url, {
+		...init,
+		redirect: "manual"
+	});
+	if (res.status >= 300 && res.status < 400) {
+		await res.body?.cancel();
+		return { redirectStatus: res.status };
+	}
+	return {
+		status: res.status,
+		bodyText: await res.text()
+	};
+}
+function warmUpEndpoint(fetchFn, url, headers) {
+	const controller = new AbortController();
+	fetchFn(url, {
+		headers,
+		redirect: "manual",
+		signal: AbortSignal.any([controller.signal, AbortSignal.timeout(1e4)])
+	}).then((res) => res.body?.cancel()).catch(() => {});
+	return controller;
+}
+async function verifyProvider(provider, timeoutMs = 1e4) {
+	let settled = false;
+	let resolveGate;
+	const gate = new Promise((resolve) => {
+		resolveGate = resolve;
+	});
+	const finish = (event) => {
+		if (settled) return;
+		settled = true;
+		resolveGate(event);
+	};
+	const timer = setTimeout(() => finish(null), timeoutMs);
+	provider.onEvent = (event) => {
+		if (event.type === "final" || event.type === "closed" || event.type === "error") finish(event);
+	};
+	try {
+		await provider.connect(emptyContext());
+		const frames = Math.floor(provider.sampleRate / 5);
+		provider.sendAudio(new Uint8Array(frames * 2));
+		provider.finishInput();
+		const outcome = await gate;
+		if (outcome === null) throw new Error("Timed out waiting for server response");
+		if (outcome.type === "error") throw new Error(outcome.message);
+	} finally {
+		clearTimeout(timer);
+		provider.onEvent = null;
+		provider.close();
+	}
+}
+// src/audio-utils.ts
+function float32ToInt16PCM(samples) {
+	const bytes = new Uint8Array(samples.length * 2);
+	const view = new DataView(bytes.buffer);
+	for (let i = 0; i < samples.length; i++) {
+		const clamped = Math.max(-1, Math.min(1, samples[i] ?? 0));
+		const int16 = clamped < 0 ? Math.round(clamped * 32768) : Math.round(clamped * 32767);
+		view.setInt16(i * 2, int16, true);
+	}
+	return bytes;
+}
+function rmsLevel(samples) {
+	if (samples.length === 0) return 0;
+	let energy = 0;
+	for (let i = 0; i < samples.length; i++) {
+		const sample = samples[i] ?? 0;
+		energy += sample * sample;
+	}
+	return Math.min(1, Math.sqrt(energy / samples.length) * 8);
+}
+function encodeWAV(pcm, sampleRate = 16e3, channels = 1) {
+	const bitsPerSample = 16;
+	const byteRate = sampleRate * channels * (bitsPerSample / 8);
+	const blockAlign = channels * (bitsPerSample / 8);
+	const wav = new Uint8Array(44 + pcm.byteLength);
+	const view = new DataView(wav.buffer);
+	writeASCII(wav, 0, "RIFF");
+	view.setUint32(4, 36 + pcm.byteLength, true);
+	writeASCII(wav, 8, "WAVE");
+	writeASCII(wav, 12, "fmt ");
+	view.setUint32(16, 16, true);
+	view.setUint16(20, 1, true);
+	view.setUint16(22, channels, true);
+	view.setUint32(24, sampleRate, true);
+	view.setUint32(28, byteRate, true);
+	view.setUint16(32, blockAlign, true);
+	view.setUint16(34, bitsPerSample, true);
+	writeASCII(wav, 36, "data");
+	view.setUint32(40, pcm.byteLength, true);
+	wav.set(pcm, 44);
+	return wav;
+}
+function writeASCII(target, offset, text) {
+	for (let i = 0; i < text.length; i++) target[offset + i] = text.charCodeAt(i);
+}
+function concatBytes(chunks) {
+	let total = 0;
+	for (const chunk of chunks) total += chunk.byteLength;
+	const out = new Uint8Array(total);
+	let offset = 0;
+	for (const chunk of chunks) {
+		out.set(chunk, offset);
+		offset += chunk.byteLength;
+	}
+	return out;
+}
+function toBase64(bytes) {
+	let binary = "";
+	const step = 32768;
+	for (let i = 0; i < bytes.length; i += step) binary += String.fromCharCode(...bytes.subarray(i, Math.min(bytes.length, i + step)));
+	return btoa(binary);
+}
+// src/providers/ws-stream.ts
+var textDecoder = new TextDecoder();
+/**
+* Accumulates variable-size PCM chunks and emits fixed-size packets for
+* streaming ASR protocols, flushing any remainder when input finishes.
+*/
+var AudioPacer = class {
+	packetBytes;
+	pending = [];
+	pendingBytes = 0;
+	constructor(packetBytes) {
+		this.packetBytes = packetBytes;
+	}
+	push(pcm, onPacket) {
+		if (pcm.byteLength === 0) return;
+		this.pending.push(pcm);
+		this.pendingBytes += pcm.byteLength;
+		while (this.pendingBytes >= this.packetBytes) {
+			const merged = concatBytes(this.pending);
+			const chunk = merged.subarray(0, this.packetBytes);
+			const rest = merged.subarray(this.packetBytes);
+			this.pending = rest.byteLength > 0 ? [rest] : [];
+			this.pendingBytes = rest.byteLength;
+			onPacket(chunk);
+		}
+	}
+	flush(onPacket) {
+		if (this.pendingBytes === 0) return;
+		const remaining = concatBytes(this.pending);
+		this.clear();
+		onPacket(remaining);
+	}
+	clear() {
+		this.pending = [];
+		this.pendingBytes = 0;
+	}
+};
+function safeCloseSocket(ws) {
+	if (!ws || ws.readyState !== 0 && ws.readyState !== 1) return;
+	try {
+		ws.close(1e3, "");
+	} catch {}
+}
+function sendJsonMessage(ws, payload, onError) {
+	if (!ws || ws.readyState !== 1) return;
+	try {
+		ws.send(JSON.stringify(payload));
+	} catch (err) {
+		onError(toErrorMessage(err));
+	}
+}
+function extractHandshakeStatus(closeReason, errorStatus) {
+	if (errorStatus > 0) return errorStatus;
+	const match = /^HTTP (\d+)$/.exec(closeReason);
+	return match ? Number(match[1]) : 0;
+}
+function decodeMessageBytes(data) {
+	if (data instanceof ArrayBuffer) return new Uint8Array(data);
+	if (ArrayBuffer.isView(data)) return new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+	return null;
+}
+function decodeMessageText(data) {
+	if (typeof data === "string") return data;
+	const bytes = decodeMessageBytes(data);
+	return bytes ? textDecoder.decode(bytes) : null;
+}
+/**
+* Unified WebSocket handshake and lifecycle driver shared by all streaming ASR
+* providers. Guarantees single settlement, timeout cleanup, and HTTP handshake
+* status extraction.
+*/
+function connectWebSocket(opts) {
+	const { ws } = opts;
+	ws.binaryType = "arraybuffer";
+	const timeoutMs = opts.timeoutMs ?? 1e4;
+	const timeoutMessage = opts.timeoutMessage ?? "Connection timed out";
+	const resolveOnOpen = opts.resolveOnOpen ?? true;
+	return new Promise((resolve, reject) => {
+		let settled = false;
+		let errorStatus = 0;
+		let errorMessage = "";
+		const settle = (err) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			if (err) reject(err);
+			else resolve();
+		};
+		const timer = setTimeout(() => {
+			if (settled) return;
+			opts.onAbort();
+			settle(new Error(timeoutMessage));
+		}, timeoutMs);
+		ws.addEventListener("open", () => {
+			if (opts.isClosed()) return;
+			try {
+				opts.onOpen(settle);
+				if (resolveOnOpen) settle();
+			} catch (err) {
+				settle(err instanceof Error ? err : new Error(String(err)));
+			}
+		});
+		ws.addEventListener("message", (event) => {
+			if (opts.isClosed()) return;
+			opts.onMessage(event.data, settle);
+		});
+		ws.addEventListener("error", (event) => {
+			const errEv = event;
+			if (errEv.status) errorStatus = errEv.status;
+			if (errEv.message) errorMessage = errEv.message;
+			if (!settled && (resolveOnOpen || errorStatus > 0)) {
+				opts.onAbort();
+				settle(new Error(opts.formatHandshakeError(errorStatus, errorMessage || "WebSocket connection failed")));
+			}
+		});
+		ws.addEventListener("close", (event) => {
+			const closeEv = event;
+			if (!settled) {
+				opts.onAbort();
+				const status = extractHandshakeStatus(closeEv.reason, errorStatus);
+				settle(new Error(opts.formatHandshakeError(status, closeEv.reason || "Connection closed")));
+				return;
+			}
+			if (!opts.isClosed()) opts.onPostOpenClose(closeEv.code, closeEv.reason);
+		});
+	});
+}
+// src/providers/doubao.ts
+var RESOURCE_ID = "volc.seedasr.sauc.duration";
+var PACKET_BYTES$2 = 6400;
+var ENDPOINTS = {
+	"agent-plan": "wss://openspeech.bytedance.com/api/v3/plan/sauc/bigmodel_async",
+	"pay-as-you-go": "wss://openspeech.bytedance.com/api/v3/sauc/bigmodel_async"
+};
+function handshakeError(status, plan, fallback) {
+	switch (status) {
+		case 401: return "Invalid API key (HTTP 401)";
+		case 403: return `${plan === "agent-plan" ? "Agent Plan" : "Pay-as-you-go"} key has no access to streaming ASR 2.0 (HTTP 403)`;
+		case 429: return "Rate limited or quota exhausted (HTTP 429)";
+		default: return status > 0 ? `Server refused connection (HTTP ${status})` : fallback;
+	}
+}
+var DoubaoProvider = class {
+	sampleRate = 16e3;
+	streamsLive = true;
+	plan;
+	onEvent = null;
+	apiKey;
+	WS;
+	pacer = new AudioPacer(PACKET_BYTES$2);
+	ws = null;
+	phase = "idle";
+	constructor(apiKey, deps = {}) {
+		this.apiKey = apiKey.trim();
+		this.plan = detectDoubaoPlan(this.apiKey);
+		this.WS = deps.WebSocket ?? globalThis.WebSocket;
+	}
+	finishTimeoutMs() {
+		return 6e3;
+	}
+	async connect(context) {
+		if (!this.apiKey) throw new Error("Missing API key");
+		this.pacer.clear();
+		this.phase = "connecting";
+		const connectID = crypto.randomUUID().toLowerCase();
+		const ws = new this.WS(ENDPOINTS[this.plan], { headers: {
+			"X-Api-Key": this.apiKey,
+			"X-Api-Resource-Id": RESOURCE_ID,
+			"X-Api-Connect-Id": connectID,
+			"X-Api-Request-Id": connectID,
+			"X-Api-Sequence": "-1"
+		} });
+		this.ws = ws;
+		await connectWebSocket({
+			ws,
+			isClosed: () => this.phase === "closed",
+			onAbort: () => this.close(),
+			onOpen: () => {
+				this.phase = "streaming";
+				ws.send(buildFullClientRequest(this.buildPayload(context)));
+			},
+			onMessage: (data) => {
+				const bytes = decodeMessageBytes(data);
+				if (bytes) this.handleBinary(bytes);
+			},
+			formatHandshakeError: (status, reason) => handshakeError(status, this.plan, reason),
+			onPostOpenClose: (code, reason) => {
+				if (code === 1e3) this.onEvent?.({ type: "closed" });
+				else this.onEvent?.({
+					type: "error",
+					message: reason || `Connection closed (${code})`
+				});
+			}
+		});
+	}
+	sendAudio(pcm) {
+		if (this.phase !== "streaming" || !this.ws) return;
+		this.pacer.push(pcm, (chunk) => this.sendChunk(chunk, false));
+	}
+	finishInput() {
+		if (this.phase !== "streaming" || !this.ws) return;
+		this.phase = "finishing";
+		this.pacer.flush((chunk) => this.sendChunk(chunk, false));
+		this.sendChunk(/* @__PURE__ */ new Uint8Array(0), true);
+	}
+	close() {
+		if (this.phase === "closed") return;
+		this.phase = "closed";
+		this.pacer.clear();
+		const ws = this.ws;
+		this.ws = null;
+		safeCloseSocket(ws);
+	}
+	sendChunk(chunk, isLast) {
+		if (!this.ws || this.ws.readyState !== 1) return;
+		try {
+			this.ws.send(buildAudioFrame(chunk, isLast));
+		} catch (err) {
+			this.onEvent?.({
+				type: "error",
+				message: toErrorMessage(err)
+			});
+		}
+	}
+	buildPayload(context) {
+		const req = {
+			model_name: "bigmodel",
+			enable_itn: true,
+			enable_punc: true,
+			enable_ddc: true,
+			enable_nonstream: true,
+			result_type: "full",
+			show_utterances: true
+		};
+		if (!isContextEmpty(context)) {
+			const corpusContext = {};
+			if (context.hotwords.length > 0) corpusContext.hotwords = context.hotwords.map((word) => ({ word }));
+			const contextData = context.texts.map((text) => ({ text }));
+			if (context.imageDataURL) contextData.push({ image_url: context.imageDataURL });
+			if (contextData.length > 0) {
+				corpusContext.context_type = "dialog_ctx";
+				corpusContext.context_data = contextData;
+			}
+			req.corpus = { context: JSON.stringify(corpusContext) };
+		}
+		return {
+			user: { uid: "tinykoe" },
+			audio: {
+				format: "pcm",
+				codec: "raw",
+				rate: 16e3,
+				bits: 16,
+				channel: 1
+			},
+			request: req
+		};
+	}
+	handleBinary(data) {
+		try {
+			const msg = parseServerMessage(data);
+			if (msg.type === "error") {
+				this.onEvent?.({
+					type: "error",
+					message: `Error ${msg.code}: ${msg.message}`
+				});
+				return;
+			}
+			const result = msg.json.result;
+			const text = typeof result?.text === "string" ? result.text : "";
+			const hasDefinite = (Array.isArray(result?.utterances) ? result.utterances : []).some((item) => item?.definite === true);
+			if (msg.isLast) this.onEvent?.({
+				type: "final",
+				text
+			});
+			else if (hasDefinite) this.onEvent?.({
+				type: "definite",
+				text
+			});
+			else if (text.length > 0) this.onEvent?.({
+				type: "interim",
+				text
+			});
+		} catch (err) {
+			this.onEvent?.({
+				type: "error",
+				message: toErrorMessage(err)
+			});
+		}
+	}
+};
+// src/providers/gemini-shared.ts
+var GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/";
+var MAX_VOCABULARY = 1e3;
+function geminiVocabulary(context) {
+	return context.hotwords.map((word) => word.trim()).filter(Boolean).slice(0, MAX_VOCABULARY);
+}
+function geminiErrorMessage(status, bodyText) {
+	const server = parseGeminiError(bodyText);
+	if (server?.reason === "API_KEY_INVALID" || status === 401) return `Invalid API key (HTTP ${status || 401})`;
+	switch (status) {
+		case 403: return "This key has no access to the model (HTTP 403)";
+		case 429: return "Rate limited or quota exhausted (HTTP 429)";
+		default:
+			if (server?.message) return `${server.message} (HTTP ${status})`;
+			return status > 0 ? `Server error (HTTP ${status})` : "Connection failed";
+	}
+}
+function parseGeminiError(bodyText) {
+	if (!bodyText) return null;
+	try {
+		const parsed = JSON.parse(bodyText);
+		const error = (Array.isArray(parsed) ? parsed[0] : parsed)?.error;
+		if (!error || typeof error !== "object") return null;
+		const details = Array.isArray(error.details) ? error.details : [];
+		let reason;
+		for (const item of details) {
+			const value = item?.reason;
+			if (typeof value === "string" && value) {
+				reason = value;
+				break;
+			}
+		}
+		return {
+			message: typeof error.message === "string" && error.message.trim() ? error.message.trim() : void 0,
+			reason
+		};
+	} catch {
+		return null;
+	}
+}
+// src/providers/gemini-live.ts
+var ENDPOINT$1 = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+var MODEL$2 = "gemini-transcribe-live-1";
+var PACKET_BYTES$1 = 3200;
+var EMPTY_GRACE_MS = 500;
+function closeErrorMessage(code, reason) {
+	if (code === 1e3) return null;
+	if (/api key not valid/i.test(reason)) return "Invalid API key";
+	return reason || `Connection closed (${code})`;
+}
+var GeminiLiveProvider = class {
+	sampleRate = 16e3;
+	streamsLive = true;
+	onEvent = null;
+	apiKey;
+	WS;
+	pacer = new AudioPacer(PACKET_BYTES$1);
+	ws = null;
+	phase = "idle";
+	finalText = "";
+	interimText = "";
+	graceTimer = null;
+	constructor(apiKey, deps = {}) {
+		this.apiKey = apiKey.trim();
+		this.WS = deps.WebSocket ?? globalThis.WebSocket;
+	}
+	finishTimeoutMs() {
+		return 8e3;
+	}
+	async connect(context) {
+		if (!this.apiKey) throw new Error("Missing API key");
+		this.pacer.clear();
+		this.phase = "connecting";
+		this.finalText = "";
+		this.interimText = "";
+		this.clearGrace();
+		const ws = new this.WS(ENDPOINT$1, { headers: { "x-goog-api-key": this.apiKey } });
+		this.ws = ws;
+		await connectWebSocket({
+			ws,
+			timeoutMessage: "Gemini did not answer in time",
+			resolveOnOpen: false,
+			isClosed: () => this.phase === "closed",
+			onAbort: () => this.close(),
+			onOpen: () => {
+				ws.send(JSON.stringify(this.setupMessage(context)));
+			},
+			onMessage: (data, settle) => {
+				const text = decodeMessageText(data);
+				if (text !== null) this.handleMessage(text, settle);
+			},
+			formatHandshakeError: (status, reason) => {
+				if (status === 401 || status === 400) return `Invalid API key (HTTP ${status})`;
+				if (status > 0) return `Server error (HTTP ${status})`;
+				if (/api key not valid/i.test(reason)) return "Invalid API key";
+				return reason && reason !== "Connection closed" ? reason : "Connection closed before setup completed";
+			},
+			onPostOpenClose: (code, reason) => {
+				if (code === 1e3) this.onEvent?.({ type: "closed" });
+				else this.onEvent?.({
+					type: "error",
+					message: closeErrorMessage(code, reason) ?? "Connection closed"
+				});
+			}
+		});
+		if (this.phase === "connecting") {
+			this.phase = "streaming";
+			this.send({ realtimeInput: { activityStart: {} } });
+		}
+	}
+	sendAudio(pcm) {
+		if (this.phase !== "streaming" || !this.ws) return;
+		this.pacer.push(pcm, (chunk) => this.sendChunk(chunk));
+	}
+	finishInput() {
+		if (this.phase !== "streaming" || !this.ws) return;
+		this.phase = "finishing";
+		this.pacer.flush((chunk) => this.sendChunk(chunk));
+		this.send({ realtimeInput: { activityEnd: {} } });
+	}
+	close() {
+		if (this.phase === "closed") return;
+		this.phase = "closed";
+		this.pacer.clear();
+		this.clearGrace();
+		const ws = this.ws;
+		this.ws = null;
+		safeCloseSocket(ws);
+	}
+	clearGrace() {
+		if (this.graceTimer !== null) {
+			clearTimeout(this.graceTimer);
+			this.graceTimer = null;
+		}
+	}
+	setupMessage(context) {
+		const transcription = { languageCodes: [] };
+		const vocabulary = geminiVocabulary(context);
+		if (vocabulary.length > 0) transcription.customVocabulary = vocabulary;
+		return { setup: {
+			model: `models/${MODEL$2}`,
+			generationConfig: { responseModalities: ["TEXT"] },
+			inputAudioTranscription: transcription,
+			realtimeInputConfig: { automaticActivityDetection: { disabled: true } }
+		} };
+	}
+	sendChunk(chunk) {
+		this.send({ realtimeInput: { audio: {
+			data: toBase64(chunk),
+			mimeType: "audio/pcm;rate=16000"
+		} } });
+	}
+	send(payload) {
+		sendJsonMessage(this.ws, payload, (message) => this.onEvent?.({
+			type: "error",
+			message
+		}));
+	}
+	handleMessage(raw, settle) {
+		let message;
+		try {
+			message = JSON.parse(raw);
+		} catch {
+			return;
+		}
+		if ("setupComplete" in message) {
+			settle();
+			return;
+		}
+		const content = message.serverContent;
+		if (content && typeof content === "object") {
+			const interim = content.interimInputTranscription?.text;
+			if (typeof interim === "string") {
+				this.interimText = interim;
+				this.onEvent?.({
+					type: "interim",
+					text: this.finalText + this.interimText
+				});
+			}
+			const segment = content.inputTranscription?.text;
+			if (typeof segment === "string") {
+				this.finalText += segment;
+				this.interimText = "";
+				if (this.phase === "streaming") this.onEvent?.({
+					type: "definite",
+					text: this.finalText
+				});
+			}
+			if (content.generationComplete === true && this.phase === "finishing") this.emitFinal();
+		}
+		if (message.voiceActivity?.type === "ACTIVITY_END" && this.phase === "finishing") {
+			this.clearGrace();
+			this.graceTimer = setTimeout(() => {
+				if (this.phase !== "closed") this.emitFinal();
+			}, EMPTY_GRACE_MS);
+		}
+		const error = message.error;
+		if (error && typeof error === "object") {
+			const msg = typeof error.message === "string" ? error.message : "Server error";
+			if (this.phase === "connecting") settle(new Error(msg));
+			else this.onEvent?.({
+				type: "error",
+				message: msg
+			});
+		}
+	}
+	emitFinal() {
+		if (this.phase === "done" || this.phase === "closed") return;
+		this.phase = "done";
+		this.clearGrace();
+		this.onEvent?.({
+			type: "final",
+			text: this.finalText + this.interimText
+		});
+	}
+};
+// src/providers/upload-provider.ts
+var MAX_UPLOAD_BYTES = 26214400;
+/** Shared recording, WAV encoding, warm-up, and no-redirect upload lifecycle for REST ASR engines. */
+var UploadASRProvider = class {
+	sampleRate = 16e3;
+	streamsLive = false;
+	onEvent = null;
+	apiKey;
+	fetchFn;
+	spec;
+	chunks = [];
+	context = emptyContext();
+	phase = "idle";
+	warmUpController = null;
+	uploadController = null;
+	constructor(apiKey, spec, deps = {}) {
+		this.apiKey = apiKey.trim();
+		this.spec = spec;
+		this.fetchFn = deps.fetch ?? globalThis.fetch;
+	}
+	finishTimeoutMs(audioSeconds) {
+		return Math.min(this.spec.maxTimeoutMs, Math.round((10 + audioSeconds * .3) * 1e3));
+	}
+	connect(context) {
+		if (!this.apiKey) return Promise.reject(/* @__PURE__ */ new Error("Missing API key"));
+		this.context = context;
+		this.chunks = [];
+		this.phase = "recording";
+		const warm = this.spec.warmUp(this.apiKey);
+		this.warmUpController = warmUpEndpoint(this.fetchFn, warm.url, warm.headers);
+		return Promise.resolve();
+	}
+	sendAudio(pcm) {
+		if (this.phase !== "recording" || pcm.byteLength === 0) return;
+		this.chunks.push(pcm);
+	}
+	finishInput() {
+		if (this.phase !== "recording") return;
+		this.phase = "uploading";
+		this.upload();
+	}
+	close() {
+		if (this.phase === "closed") return;
+		this.phase = "closed";
+		this.warmUpController?.abort();
+		this.warmUpController = null;
+		this.uploadController?.abort();
+		this.uploadController = null;
+		this.chunks = [];
+	}
+	async upload() {
+		const pcm = concatBytes(this.chunks);
+		this.chunks = [];
+		const minBytes = this.spec.minSeconds ? Math.floor(this.sampleRate * this.spec.minSeconds) * 2 : 1;
+		if (pcm.byteLength < minBytes) {
+			this.onEvent?.({
+				type: "final",
+				text: ""
+			});
+			return;
+		}
+		const wav = encodeWAV(pcm, this.sampleRate);
+		if (wav.byteLength > MAX_UPLOAD_BYTES) {
+			this.onEvent?.({
+				type: "error",
+				message: "Recording is too long to transcribe (25 MB limit)"
+			});
+			return;
+		}
+		const request = this.spec.buildRequest(this.apiKey, wav, this.context);
+		const controller = new AbortController();
+		this.uploadController = controller;
+		try {
+			const outcome = await fetchNoRedirect(this.fetchFn, request.url, {
+				method: "POST",
+				headers: request.headers,
+				body: request.body,
+				signal: AbortSignal.any([controller.signal, AbortSignal.timeout(this.spec.maxTimeoutMs)])
+			});
+			if (this.phase === "closed") return;
+			if ("redirectStatus" in outcome) {
+				this.onEvent?.({
+					type: "error",
+					message: `Unexpected redirect (HTTP ${outcome.redirectStatus})`
+				});
+				return;
+			}
+			if (outcome.status !== 200) {
+				this.onEvent?.({
+					type: "error",
+					message: this.spec.formatHttpError(outcome.status, outcome.bodyText)
+				});
+				return;
+			}
+			const text = this.spec.parseText(outcome.bodyText);
+			if (text === null) {
+				this.onEvent?.({
+					type: "error",
+					message: this.spec.unexpectedResponseMessage
+				});
+				return;
+			}
+			this.onEvent?.({
+				type: "final",
+				text
+			});
+		} catch (err) {
+			if (this.phase !== "closed") this.onEvent?.({
+				type: "error",
+				message: toErrorMessage(err)
+			});
+		} finally {
+			this.uploadController = null;
+		}
+	}
+};
+// src/providers/gemini-transcribe.ts
+var MODEL$1 = "gemini-transcribe-1";
+function extractGeminiInteractionText(raw) {
+	try {
+		const parsed = JSON.parse(raw);
+		if (parsed.status !== "completed") return null;
+		const steps = Array.isArray(parsed.steps) ? parsed.steps : [];
+		const parts = [];
+		for (const step of steps) {
+			if (step?.type !== "model_output" || !Array.isArray(step.content)) continue;
+			for (const item of step.content) if (item?.type === "text" && typeof item.text === "string") parts.push(item.text);
+		}
+		return parts.join("");
+	} catch {
+		return null;
+	}
+}
+var GEMINI_UPLOAD_SPEC = {
+	maxTimeoutMs: 18e4,
+	unexpectedResponseMessage: "Unexpected response from Gemini",
+	warmUp: (apiKey) => ({
+		url: `${GEMINI_API_BASE}models/${MODEL$1}`,
+		headers: { "x-goog-api-key": apiKey }
+	}),
+	buildRequest: (apiKey, wav, context) => {
+		const transcriptionConfig = { language_codes: [] };
+		const vocabulary = geminiVocabulary(context);
+		if (vocabulary.length > 0) transcriptionConfig.custom_vocabulary = vocabulary;
+		return {
+			url: `${GEMINI_API_BASE}interactions`,
+			headers: {
+				"x-goog-api-key": apiKey,
+				"Content-Type": "application/json"
+			},
+			body: JSON.stringify({
+				model: MODEL$1,
+				store: false,
+				input: [{
+					type: "audio",
+					data: toBase64(wav),
+					mime_type: "audio/wav"
+				}],
+				generation_config: { transcription_config: transcriptionConfig }
+			})
+		};
+	},
+	formatHttpError: geminiErrorMessage,
+	parseText: extractGeminiInteractionText
+};
+var GeminiTranscribeProvider = class extends UploadASRProvider {
+	constructor(apiKey, deps = {}) {
+		super(apiKey, GEMINI_UPLOAD_SPEC, deps);
+	}
+};
+// src/providers/openai-shared.ts
+var OPENAI_API_BASE = "https://api.openai.com/v1/";
+function openaiPrompt(context) {
+	return [...context.texts].reverse().join("\n").trim() || void 0;
+}
+function openaiKeywords(context) {
+	return context.hotwords.map((word) => word.replaceAll(/[<>\r\n]+/g, "").replaceAll(/\s+/g, " ").trim()).filter(Boolean);
+}
+function openaiErrorMessage(status, bodyText) {
+	switch (status) {
+		case 401: return "Invalid API key (HTTP 401)";
+		case 403: return "This key has no access to the model (HTTP 403)";
+		case 429: return "Rate limited or quota exhausted (HTTP 429)";
+		default: {
+			const msg = extractOpenAIServerMessage(bodyText);
+			if (msg) return `${msg} (HTTP ${status})`;
+			return status > 0 ? `Server error (HTTP ${status})` : "Connection failed";
+		}
+	}
+}
+function extractOpenAIServerMessage(bodyText) {
+	if (!bodyText) return void 0;
+	try {
+		const message = JSON.parse(bodyText)?.error?.message;
+		return typeof message === "string" && message.trim() ? message.trim() : void 0;
+	} catch {
+		return;
+	}
+}
+// src/providers/openai-realtime.ts
+var ENDPOINT = "wss://api.openai.com/v1/realtime?intent=transcription";
+var PACKET_BYTES = 4800;
+var OpenAIRealtimeProvider = class {
+	sampleRate = 24e3;
+	streamsLive = true;
+	onEvent = null;
+	apiKey;
+	WS;
+	pacer = new AudioPacer(PACKET_BYTES);
+	ws = null;
+	phase = "idle";
+	itemOrder = [];
+	itemText = /* @__PURE__ */ new Map();
+	committedItemID = null;
+	constructor(apiKey, deps = {}) {
+		this.apiKey = apiKey.trim();
+		this.WS = deps.WebSocket ?? globalThis.WebSocket;
+	}
+	finishTimeoutMs() {
+		return 8e3;
+	}
+	async connect(context) {
+		if (!this.apiKey) throw new Error("Missing API key");
+		this.pacer.clear();
+		this.phase = "connecting";
+		this.itemOrder = [];
+		this.itemText.clear();
+		this.committedItemID = null;
+		const ws = new this.WS(ENDPOINT, { headers: { Authorization: `Bearer ${this.apiKey}` } });
+		this.ws = ws;
+		await connectWebSocket({
+			ws,
+			isClosed: () => this.phase === "closed",
+			onAbort: () => this.close(),
+			onOpen: () => {
+				this.phase = "streaming";
+				ws.send(JSON.stringify(this.sessionUpdate(context)));
+			},
+			onMessage: (data) => {
+				const text = decodeMessageText(data);
+				if (text !== null) this.handleMessage(text);
+			},
+			formatHandshakeError: (status, reason) => status > 0 ? openaiErrorMessage(status) : reason,
+			onPostOpenClose: (code, reason) => {
+				if (code === 1e3) this.onEvent?.({ type: "closed" });
+				else this.onEvent?.({
+					type: "error",
+					message: reason || `Connection closed (${code})`
+				});
+			}
+		});
+	}
+	sendAudio(pcm) {
+		if (this.phase !== "streaming" || !this.ws) return;
+		this.pacer.push(pcm, (chunk) => this.sendChunk(chunk));
+	}
+	finishInput() {
+		if (this.phase !== "streaming" || !this.ws) return;
+		this.phase = "finishing";
+		this.pacer.flush((chunk) => this.sendChunk(chunk));
+		this.send({ type: "input_audio_buffer.commit" });
+	}
+	close() {
+		if (this.phase === "closed") return;
+		this.phase = "closed";
+		this.pacer.clear();
+		const ws = this.ws;
+		this.ws = null;
+		safeCloseSocket(ws);
+	}
+	sessionUpdate(context) {
+		const transcription = { model: "gpt-live-transcribe" };
+		const prompt = openaiPrompt(context);
+		if (prompt) transcription.prompt = prompt;
+		const keywords = openaiKeywords(context);
+		if (keywords.length > 0) transcription.keywords = keywords;
+		return {
+			type: "session.update",
+			session: {
+				type: "transcription",
+				audio: { input: {
+					format: {
+						type: "audio/pcm",
+						rate: 24e3
+					},
+					transcription,
+					turn_detection: null
+				} }
+			}
+		};
+	}
+	sendChunk(chunk) {
+		this.send({
+			type: "input_audio_buffer.append",
+			audio: toBase64(chunk)
+		});
+	}
+	send(payload) {
+		sendJsonMessage(this.ws, payload, (message) => this.onEvent?.({
+			type: "error",
+			message
+		}));
+	}
+	handleMessage(raw) {
+		let event;
+		try {
+			event = JSON.parse(raw);
+		} catch {
+			return;
+		}
+		const type = typeof event.type === "string" ? event.type : "";
+		const itemID = typeof event.item_id === "string" ? event.item_id : "";
+		switch (type) {
+			case "conversation.item.input_audio_transcription.delta": {
+				const delta = typeof event.delta === "string" ? event.delta : "";
+				if (!delta) return;
+				this.noteItem(itemID);
+				this.itemText.set(itemID, (this.itemText.get(itemID) ?? "") + delta);
+				this.onEvent?.({
+					type: "interim",
+					text: this.transcript()
+				});
+				return;
+			}
+			case "conversation.item.input_audio_transcription.completed":
+				this.noteItem(itemID);
+				if (typeof event.transcript === "string") this.itemText.set(itemID, event.transcript);
+				if ((this.committedItemID === null || this.committedItemID === itemID) && this.phase === "finishing") this.emitFinal();
+				else this.onEvent?.({
+					type: "definite",
+					text: this.transcript()
+				});
+				return;
+			case "input_audio_buffer.committed":
+				this.committedItemID = itemID;
+				return;
+			case "conversation.item.input_audio_transcription.failed": {
+				const errObj = event.error;
+				const msg = typeof errObj?.message === "string" ? errObj.message : "Transcription failed";
+				this.onEvent?.({
+					type: "error",
+					message: msg
+				});
+				return;
+			}
+			case "error": {
+				const errObj = event.error;
+				const code = typeof errObj?.code === "string" ? errObj.code : "";
+				const message = typeof errObj?.message === "string" ? errObj.message : "Server error";
+				if (code === "input_audio_buffer_commit_empty") this.emitFinal();
+				else if (code === "invalid_api_key") this.onEvent?.({
+					type: "error",
+					message: openaiErrorMessage(401)
+				});
+				else this.onEvent?.({
+					type: "error",
+					message
+				});
+			}
+		}
+	}
+	noteItem(itemID) {
+		if (!this.itemText.has(itemID)) {
+			this.itemOrder.push(itemID);
+			this.itemText.set(itemID, "");
+		}
+	}
+	transcript() {
+		return this.itemOrder.map((id) => this.itemText.get(id) ?? "").join("");
+	}
+	emitFinal() {
+		if (this.phase === "done" || this.phase === "closed") return;
+		this.phase = "done";
+		this.onEvent?.({
+			type: "final",
+			text: this.transcript()
+		});
+	}
+};
+// src/providers/openai-transcribe.ts
+var MODEL = "gpt-transcribe";
+var OPENAI_UPLOAD_SPEC = {
+	maxTimeoutMs: 9e4,
+	minSeconds: .1,
+	unexpectedResponseMessage: "Unexpected response from OpenAI",
+	warmUp: (apiKey) => ({
+		url: `${OPENAI_API_BASE}models/${MODEL}`,
+		headers: { Authorization: `Bearer ${apiKey}` }
+	}),
+	buildRequest: (apiKey, wav, context) => {
+		const form = new FormData();
+		form.append("model", MODEL);
+		form.append("response_format", "json");
+		const prompt = openaiPrompt(context);
+		if (prompt) form.append("prompt", prompt);
+		for (const keyword of openaiKeywords(context)) form.append("keywords[]", keyword);
+		form.append("file", new Blob([wav.buffer.slice(wav.byteOffset, wav.byteOffset + wav.byteLength)], { type: "audio/wav" }), "speech.wav");
+		return {
+			url: `${OPENAI_API_BASE}audio/transcriptions`,
+			headers: { Authorization: `Bearer ${apiKey}` },
+			body: form
+		};
+	},
+	formatHttpError: openaiErrorMessage,
+	parseText: (bodyText) => {
+		try {
+			const parsed = JSON.parse(bodyText);
+			return typeof parsed.text === "string" ? parsed.text : null;
+		} catch {
+			return null;
+		}
+	}
+};
+var OpenAITranscribeProvider = class extends UploadASRProvider {
+	constructor(apiKey, deps = {}) {
+		super(apiKey, OPENAI_UPLOAD_SPEC, deps);
+	}
+};
+// src/providers/index.ts
+function createProvider(config, deps = {}) {
+	switch (config.engine) {
+		case "gemini": return config.geminiModel === "gemini-transcribe-1" ? new GeminiTranscribeProvider(config.apiKey, deps) : new GeminiLiveProvider(config.apiKey, deps);
+		case "doubao": return new DoubaoProvider(config.apiKey, deps);
+		case "openai": return config.openaiModel === "gpt-transcribe" ? new OpenAITranscribeProvider(config.apiKey, deps) : new OpenAIRealtimeProvider(config.apiKey, deps);
+	}
+}
+// src/cjk-spacing.ts
+var GREEK_OR_CYRILLIC_ALPHA = /^\p{Alphabetic}$/u;
+function isMark(cp) {
+	return cp >= 768 && cp <= 879 || cp >= 6832 && cp <= 6911 || cp >= 7616 && cp <= 7679 || cp >= 8400 && cp <= 8447 || cp >= 65024 && cp <= 65039 || cp >= 65056 && cp <= 65071 || cp >= 917760 && cp <= 917999;
+}
+function isWestern(cp) {
+	if (cp >= 48 && cp <= 57 || cp >= 65 && cp <= 90 || cp >= 97 && cp <= 122) return true;
+	if (cp === 215 || cp === 247) return false;
+	if (cp >= 192 && cp <= 591) return true;
+	if (cp >= 880 && cp <= 1023 || cp >= 1024 && cp <= 1279) return GREEK_OR_CYRILLIC_ALPHA.test(String.fromCodePoint(cp));
+	return false;
+}
+function isCJK(cp) {
+	return cp >= 11904 && cp <= 12031 || cp >= 12032 && cp <= 12255 || cp === 12293 || cp === 12295 || cp >= 12353 && cp <= 12438 || cp >= 12445 && cp <= 12447 || cp >= 12449 && cp <= 12538 || cp >= 12540 && cp <= 12543 || cp >= 12549 && cp <= 12591 || cp >= 12704 && cp <= 12735 || cp >= 12784 && cp <= 12799 || cp >= 13312 && cp <= 19903 || cp >= 19968 && cp <= 40959 || cp >= 63744 && cp <= 64255 || cp >= 131072 && cp <= 205743;
+}
+function isTokenSuffix(cp) {
+	return cp === 43 || cp === 35 || cp === 37;
+}
+function baseIndexBefore(i, codes) {
+	let j = i - 1;
+	while (j >= 0 && isMark(codes[j] ?? 0)) j--;
+	return j;
+}
+function endsWesternToken(j, codes) {
+	const code = codes[j] ?? 0;
+	if (isWestern(code)) return true;
+	if (!isTokenSuffix(code)) return false;
+	let k = j;
+	while (k >= 0) {
+		const cur = codes[k] ?? 0;
+		if (!isTokenSuffix(cur) && !isMark(cur)) break;
+		k--;
+	}
+	return k >= 0 && isWestern(codes[k] ?? 0);
+}
+function applyCJKSpacing(text) {
+	const chars = Array.from(text);
+	if (chars.length <= 1) return text;
+	const codes = chars.map((ch) => ch.codePointAt(0) ?? 0);
+	if (!codes.some(isCJK)) return text;
+	const out = [chars[0] ?? ""];
+	for (let i = 1; i < chars.length; i++) {
+		const code = codes[i] ?? 0;
+		if (!isMark(code)) {
+			const prev = baseIndexBefore(i, codes);
+			if (prev >= 0) {
+				if (isCJK(codes[prev] ?? 0) && isWestern(code)) out.push(" ");
+				else if (isCJK(code) && endsWesternToken(prev, codes)) out.push(" ");
+			}
+		}
+		out.push(chars[i] ?? "");
+	}
+	return out.join("");
+}
+// src/hud-controller.ts
+var HUD_DISMISS_MS = 1600;
+/**
+* Serializes overlay open/close calls and manages transient completion pills
+* so rapid gesture transitions never leave the overlay stuck open.
+*/
+function createHudController(setPill, isIdle, invalidate) {
+	let queue = Promise.resolve(void 0);
+	let timer = null;
+	function enqueue(open) {
+		const overlay = $metrix.overlay;
+		if (!overlay) return;
+		queue = queue.then(() => open ? overlay.open({
+			displays: "cursor",
+			clickThrough: true,
+			showEscapeHint: false
+		}) : overlay.close()).catch(() => {});
+	}
+	function clearTimer() {
+		if (timer !== null) {
+			clearTimeout(timer);
+			timer = null;
+		}
+	}
+	return {
+		open() {
+			enqueue(true);
+		},
+		close() {
+			clearTimer();
+			setPill(null);
+			enqueue(false);
+			invalidate();
+		},
+		clearPill() {
+			clearTimer();
+			setPill(null);
+		},
+		showPill(pill, keepOverlay) {
+			clearTimer();
+			if (!keepOverlay) {
+				setPill(null);
+				invalidate();
+				return;
+			}
+			setPill(pill);
+			invalidate();
+			enqueue(true);
+			timer = setTimeout(() => {
+				timer = null;
+				setPill(null);
+				if (isIdle()) enqueue(false);
+				invalidate();
+			}, HUD_DISMISS_MS);
+		},
+		dispose() {
+			clearTimer();
+			setPill(null);
+			enqueue(false);
+		}
+	};
+}
+function estimateTokens(text) {
+	let wide = 0;
+	let narrow = 0;
+	for (const ch of text) if ((ch.codePointAt(0) ?? 0) >= 11904) wide++;
+	else narrow++;
+	return wide + Math.floor((narrow + 3) / 4);
+}
+function parseHotwords(raw) {
+	return raw.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+}
+function fitHotwords(words, budget = 100) {
+	const kept = [];
+	let used = 0;
+	let totalTokens = 0;
+	let fitting = true;
+	for (const word of words) {
+		const cost = Math.max(1, estimateTokens(word));
+		totalTokens += cost;
+		if (fitting && used + cost <= budget) {
+			kept.push(word);
+			used += cost;
+		} else fitting = false;
+	}
+	return {
+		kept,
+		tokens: used,
+		dropped: words.length - kept.length,
+		totalTerms: words.length,
+		totalTokens
+	};
+}
+// src/settings.ts
+var OVERRIDES_KEY = "tinykoe.overrides.v1";
+var ENGINES$1 = /* @__PURE__ */ new Set([
+	"gemini",
+	"doubao",
+	"openai"
+]);
+var TRIGGER_MODES = /* @__PURE__ */ new Set([
+	"hold",
+	"tap",
+	"double-tap"
+]);
+var GEMINI_MODELS$1 = /* @__PURE__ */ new Set(["gemini-transcribe-live-1", "gemini-transcribe-1"]);
+var OPENAI_MODELS$1 = /* @__PURE__ */ new Set(["gpt-live-transcribe", "gpt-transcribe"]);
+var lastSavedOverrides = null;
+function normalizeEngine(value) {
+	return typeof value === "string" && ENGINES$1.has(value) ? value : "gemini";
+}
+function normalizeTriggerMode(value) {
+	return typeof value === "string" && TRIGGER_MODES.has(value) ? value : "hold";
+}
+function normalizeGeminiModel(value) {
+	return typeof value === "string" && GEMINI_MODELS$1.has(value) ? value : "gemini-transcribe-live-1";
+}
+function normalizeOpenAIModel(value) {
+	return typeof value === "string" && OPENAI_MODELS$1.has(value) ? value : "gpt-live-transcribe";
+}
+function loadLocalOverrides() {
+	try {
+		const raw = localStorage.getItem(OVERRIDES_KEY);
+		if (!raw) {
+			lastSavedOverrides = null;
+			return {};
+		}
+		const parsed = JSON.parse(raw);
+		const out = {};
+		if (typeof parsed.engine === "string" && ENGINES$1.has(parsed.engine)) out.engine = parsed.engine;
+		if (typeof parsed.geminiModel === "string" && GEMINI_MODELS$1.has(parsed.geminiModel)) out.geminiModel = parsed.geminiModel;
+		if (typeof parsed.openaiModel === "string" && OPENAI_MODELS$1.has(parsed.openaiModel)) out.openaiModel = parsed.openaiModel;
+		if (typeof parsed.microphoneId === "string") out.microphoneId = parsed.microphoneId;
+		if (typeof parsed.microphoneName === "string") out.microphoneName = parsed.microphoneName;
+		lastSavedOverrides = JSON.stringify(out);
+		return out;
+	} catch {
+		lastSavedOverrides = null;
+		return {};
+	}
+}
+function saveLocalOverrides(overrides) {
+	const serialized = JSON.stringify(overrides);
+	if (serialized === lastSavedOverrides) return;
+	try {
+		localStorage.setItem(OVERRIDES_KEY, serialized);
+		lastSavedOverrides = serialized;
+	} catch {}
+}
+function resolveConfig(inputs, overrides) {
+	const hotwordsRaw = typeof inputs.hotwords === "string" ? inputs.hotwords : "";
+	return {
+		shortcut: typeof inputs.shortcut === "string" ? inputs.shortcut.trim() : "",
+		triggerMode: normalizeTriggerMode(inputs.triggerMode),
+		engine: overrides.engine ?? normalizeEngine(inputs.engine),
+		geminiModel: overrides.geminiModel ?? normalizeGeminiModel(inputs.geminiModel),
+		openaiModel: overrides.openaiModel ?? normalizeOpenAIModel(inputs.openaiModel),
+		microphoneId: overrides.microphoneId ?? "",
+		microphoneName: overrides.microphoneName ?? "",
+		sendWindowContext: inputs.sendWindowContext !== false,
+		includeScreenshot: inputs.includeScreenshot === true,
+		hotwordFit: fitHotwords(parseHotwords(hotwordsRaw)),
+		spaceBetweenCJKAndLatin: inputs.spaceBetweenCJKAndLatin !== false,
+		pressReturnAfterPaste: inputs.pressReturnAfterPaste === true,
+		soundEffects: inputs.soundEffects !== false,
+		muteWhileRecording: inputs.muteWhileRecording === true
+	};
+}
+function secretNameForEngine(engine) {
+	switch (engine) {
+		case "gemini": return "geminiApiKey";
+		case "doubao": return "doubaoApiKey";
+		case "openai": return "openaiApiKey";
+	}
+}
+function readApiKey(engine) {
+	try {
+		return $metrix.secret(secretNameForEngine(engine)).trim();
+	} catch {
+		return "";
+	}
+}
+function hasApiKey(engine) {
+	return readApiKey(engine).length > 0;
+}
+function currentDoubaoPlan() {
+	const key = readApiKey("doubao");
+	return key ? detectDoubaoPlan(key) : null;
+}
+// src/session.ts
+var HOLD_MISFIRE_MS = 200;
+var DOUBLE_TAP_WINDOW_MS = 350;
+var MAX_RECORDING_MS = 29e4;
+function createSessionController(opts) {
+	const { state, usage, sounds, refreshUsage, invalidate } = opts;
+	const now = opts.now ?? (() => Date.now());
+	const readKey = opts.readKey ?? readApiKey;
+	let activity = { phase: "idle" };
+	let nextSessionID = 1;
+	let lastTapAt = 0;
+	const hud = createHudController((pill) => {
+		state.hudPill = pill;
+	}, () => activity.phase === "idle", invalidate);
+	const t = (en, zh) => state.zh ? zh : en;
+	const formatOutput = (text, config) => config.spaceBetweenCJKAndLatin ? applyCJKSpacing(text) : text;
+	const isCurrent = (sessionID) => activity.phase !== "idle" && activity.session.id === sessionID;
+	function bindEscape(session) {
+		if (session.escapeBound) return;
+		session.escapeBound = true;
+		$metrix.registerShortcut("Escape").catch(() => {
+			session.escapeBound = false;
+		});
+	}
+	function unbindEscape(session) {
+		if (!session.escapeBound) return;
+		session.escapeBound = false;
+		$metrix.unregisterShortcut("Escape").catch(() => {});
+	}
+	function cleanupSession(session, cancelMic) {
+		if (session.finishTimer !== null) {
+			clearTimeout(session.finishTimer);
+			session.finishTimer = null;
+		}
+		if (session.maxDurationTimer !== null) {
+			clearTimeout(session.maxDurationTimer);
+			session.maxDurationTimer = null;
+		}
+		unbindEscape(session);
+		if (cancelMic && "micToken" in activity && activity.session === session) $metrix.system("microphone.cancel", { token: activity.micToken }).catch(() => {});
+		if (session.targetToken) {
+			const tok = session.targetToken;
+			session.targetToken = void 0;
+			releaseTarget(tok);
+		}
+		session.provider.onEvent = null;
+		session.provider.close();
+		session.providerLink = { kind: "finished" };
+		state.levels = [];
+		state.liveText = "";
+		activity = { phase: "idle" };
+	}
+	function sendFinishInput(session) {
+		if (session.providerLink.kind !== "ready") return;
+		session.providerLink = { kind: "finished" };
+		session.provider.finishInput();
+	}
+	function armFinishTimeout(session) {
+		if (session.finishTimer !== null) return;
+		const audioSeconds = Math.max(0, (now() - session.startedAt) / 1e3);
+		session.finishTimer = setTimeout(() => {
+			if (!isCurrent(session.id) || activity.phase !== "finishing") return;
+			const text = session.latestText.trim();
+			if (text) completeSession(session, text, true);
+			else abortSession(session, t("No response from server", "服务端未响应"));
+		}, session.provider.finishTimeoutMs(audioSeconds));
+	}
+	async function completeSession(session, rawText, partial = false) {
+		if (!isCurrent(session.id)) return;
+		const durationSeconds = Math.max(0, (now() - session.startedAt) / 1e3);
+		const cleaned = formatOutput(rawText, session.config).trim();
+		const targetToken = session.targetToken;
+		session.targetToken = void 0;
+		const { shortcut: viaShortcut, overlayOpen: showOverlay } = session;
+		const { pressReturnAfterPaste: pressReturn, soundEffects: soundEnabled } = session.config;
+		cleanupSession(session, false);
+		if (!cleaned) {
+			releaseTarget(targetToken);
+			state.notice = t("No speech detected.", "未识别到语音。");
+			if (showOverlay) hud.close();
+			else invalidate();
+			return;
+		}
+		const delivery = await deliverTranscript({
+			text: cleaned,
+			partial,
+			viaShortcut,
+			targetToken,
+			insertion: state.insertion,
+			pressReturn,
+			zh: state.zh
+		});
+		state.insertion = delivery.insertion;
+		usage.record(cleaned.length, durationSeconds);
+		refreshUsage();
+		state.lastResult = {
+			text: cleaned,
+			status: delivery.status
+		};
+		state.notice = delivery.notice;
+		sounds.play(partial ? "error" : "success", soundEnabled);
+		hud.showPill(delivery.pill, showOverlay);
+	}
+	function abortSession(session, errorMessage) {
+		if (!isCurrent(session.id)) return;
+		const { overlayOpen: showOverlay } = session;
+		const { soundEffects: soundEnabled, engine } = session.config;
+		session.controller.abort();
+		cleanupSession(session, true);
+		if (errorMessage) {
+			const safeMessage = formatError(errorMessage, state.zh, readKey(engine));
+			state.notice = safeMessage;
+			sounds.play("error", soundEnabled);
+			hud.showPill({
+				kind: "error",
+				message: safeMessage
+			}, showOverlay);
+			if (session.shortcut && !showOverlay) $metrix.toast(safeMessage);
+		} else {
+			state.notice = "";
+			if (showOverlay) hud.close();
+			else invalidate();
+		}
+	}
+	function finishEarly(session, reason) {
+		if (!isCurrent(session.id)) return;
+		if (session.latestText.trim()) completeSession(session, session.latestText, true);
+		else abortSession(session, reason);
+	}
+	function handleASREvent(session, event) {
+		if (!isCurrent(session.id)) return;
+		switch (event.type) {
+			case "interim":
+			case "definite":
+				session.latestText = event.text;
+				state.liveText = formatOutput(event.text, session.config);
+				invalidate();
+				return;
+			case "final":
+				if (event.text) session.latestText = event.text;
+				state.liveText = formatOutput(session.latestText, session.config);
+				if (activity.phase === "finishing") completeSession(session, session.latestText, false);
+				else invalidate();
+				return;
+			case "closed":
+				if (activity.phase === "finishing") completeSession(session, session.latestText, false);
+				else finishEarly(session, t("Connection closed", "连接已断开"));
+				return;
+			case "error": finishEarly(session, event.message);
+		}
+	}
+	function requestFinish() {
+		if (activity.phase === "starting") {
+			abortSession(activity.session, null);
+			return;
+		}
+		if (activity.phase !== "listening") return;
+		const { session, micToken } = activity;
+		activity = {
+			phase: "draining",
+			session,
+			micToken
+		};
+		invalidate();
+		$metrix.system("microphone.stop", { token: micToken }).catch(() => {
+			if (isCurrent(session.id)) finishEarly(session, t("Recording stopped unexpectedly", "录音意外中断"));
+		});
+	}
+	async function drainAudioLoop(session, micToken) {
+		try {
+			while (true) {
+				const frame = await $metrix.system("microphone.read", { token: micToken });
+				if (session.controller.signal.aborted || !isCurrent(session.id)) return;
+				if (!frame) break;
+				const samples = new Float32Array(frame);
+				state.levels = [...state.levels.slice(-14), rmsLevel(samples)];
+				const pcm = float32ToInt16PCM(samples);
+				if (session.providerLink.kind === "ready") session.provider.sendAudio(pcm);
+				else if (session.providerLink.kind === "connecting") session.providerLink.buffer.push(pcm);
+				invalidate();
+			}
+			if (!isCurrent(session.id)) return;
+			activity = {
+				phase: "finishing",
+				session
+			};
+			invalidate();
+			sendFinishInput(session);
+			armFinishTimeout(session);
+		} catch {
+			if (session.controller.signal.aborted || !isCurrent(session.id)) return;
+			finishEarly(session, t("Audio capture interrupted", "录音采集已中断"));
+		}
+	}
+	function startSession(shortcut) {
+		if (activity.phase !== "idle") return;
+		if (!state.microphone) {
+			const msg = t("Allow microphone access in Privacy settings.", "请在隐私设置中允许麦克风权限。");
+			state.notice = msg;
+			invalidate();
+			if (shortcut) $metrix.toast(msg);
+			return;
+		}
+		const config = state.config;
+		const apiKey = readKey(config.engine);
+		if (!apiKey) {
+			const msg = t("Add an API key in Settings first.", "请先在设置中填写 API Key。");
+			state.notice = msg;
+			invalidate();
+			if (shortcut) $metrix.toast(msg);
+			return;
+		}
+		const provider = createProvider({
+			engine: config.engine,
+			geminiModel: config.geminiModel,
+			openaiModel: config.openaiModel,
+			apiKey
+		}, opts.providerDeps);
+		const session = {
+			id: nextSessionID++,
+			shortcut,
+			startedAt: now(),
+			config,
+			provider,
+			providerLink: {
+				kind: "connecting",
+				buffer: []
+			},
+			latestText: "",
+			controller: new AbortController(),
+			overlayOpen: false,
+			escapeBound: false,
+			finishTimer: null,
+			maxDurationTimer: null
+		};
+		provider.onEvent = (event) => handleASREvent(session, event);
+		hud.clearPill();
+		state.notice = "";
+		state.liveText = "";
+		state.levels = [];
+		activity = {
+			phase: "starting",
+			session
+		};
+		invalidate();
+		const targetPromise = shortcut && canCaptureTarget(state.insertion) ? $metrix.system("input.captureTarget").catch(() => void 0) : void 0;
+		const contextPromise = shortcut && state.inputContext && config.sendWindowContext && engineSupportsWindowContext(config.engine) ? $metrix.system("input.captureContext", { includeScreenshot: config.includeScreenshot && engineSupportsScreenshot(config.engine) }).catch(() => ({ texts: [] })) : void 0;
+		const baseMicArgs = {
+			sampleRate: provider.sampleRate,
+			...config.muteWhileRecording && state.muteAvailable ? { muteOutput: true } : {}
+		};
+		const micArgs = config.microphoneId ? {
+			...baseMicArgs,
+			deviceId: config.microphoneId
+		} : baseMicArgs;
+		runSessionStartup(session, $metrix.system("microphone.start", micArgs).catch((err) => {
+			if (config.microphoneId) return $metrix.system("microphone.start", baseMicArgs);
+			throw err;
+		}), targetPromise, contextPromise);
+	}
+	async function runSessionStartup(session, micPromise, targetPromise, contextPromise) {
+		if (targetPromise) targetPromise.then((token) => {
+			if (!token) return;
+			if (session.controller.signal.aborted || !isCurrent(session.id)) releaseTarget(token);
+			else session.targetToken = token;
+		});
+		let micToken;
+		try {
+			micToken = await micPromise;
+		} catch {
+			if (session.controller.signal.aborted || !isCurrent(session.id)) return;
+			abortSession(session, t("Couldn’t start the microphone. Check system access.", "无法启动麦克风，请检查系统权限。"));
+			return;
+		}
+		if (session.controller.signal.aborted || !isCurrent(session.id)) {
+			$metrix.system("microphone.cancel", { token: micToken }).catch(() => {});
+			return;
+		}
+		activity = {
+			phase: "listening",
+			session,
+			micToken
+		};
+		bindEscape(session);
+		sounds.play("start", session.config.soundEffects);
+		if (session.shortcut && $metrix.overlay && await $metrix.caniuse("overlay.clickThrough").catch(() => false) && isCurrent(session.id)) {
+			session.overlayOpen = true;
+			hud.open();
+		}
+		session.maxDurationTimer = setTimeout(() => {
+			if (isCurrent(session.id) && activity.phase === "listening") requestFinish();
+		}, MAX_RECORDING_MS);
+		invalidate();
+		drainAudioLoop(session, micToken);
+		const captured = contextPromise ? await contextPromise : { texts: [] };
+		if (session.controller.signal.aborted || !isCurrent(session.id)) return;
+		const context = {
+			texts: Array.isArray(captured.texts) ? captured.texts : [],
+			imageDataURL: captured.imageDataURL,
+			hotwords: session.config.hotwordFit.kept
+		};
+		try {
+			await session.provider.connect(context);
+		} catch (err) {
+			if (session.controller.signal.aborted || !isCurrent(session.id)) return;
+			abortSession(session, err instanceof Error ? err.message : t("Failed to connect to speech engine", "连接语音引擎失败"));
+			return;
+		}
+		if (session.controller.signal.aborted || !isCurrent(session.id)) {
+			session.provider.close();
+			return;
+		}
+		const buffered = session.providerLink.kind === "connecting" ? session.providerLink.buffer : [];
+		session.providerLink = { kind: "ready" };
+		for (const chunk of buffered) session.provider.sendAudio(chunk);
+		if (getPhase() === "finishing") sendFinishInput(session);
+	}
+	function getPhase() {
+		return activity.phase === "draining" ? "finishing" : activity.phase;
+	}
+	return {
+		get phase() {
+			return getPhase();
+		},
+		get viaShortcut() {
+			return activity.phase !== "idle" && activity.session.shortcut;
+		},
+		get streamsLive() {
+			if (activity.phase !== "idle") return activity.session.provider.streamsLive;
+			return engineStreamsLive(state.config.engine, state.config.geminiModel, state.config.openaiModel);
+		},
+		toggleManual() {
+			if (activity.phase === "idle") startSession(false);
+			else if (activity.phase === "starting" || activity.phase === "listening") requestFinish();
+		},
+		finish() {
+			requestFinish();
+		},
+		cancel() {
+			if (activity.phase !== "idle") abortSession(activity.session, null);
+		},
+		onShortcutDown() {
+			const mode = state.config.triggerMode;
+			if (mode === "hold") {
+				if (activity.phase === "idle") startSession(true);
+				return;
+			}
+			if (mode === "tap") {
+				if (activity.phase === "idle") startSession(true);
+				else if (activity.phase === "starting" || activity.phase === "listening") requestFinish();
+				return;
+			}
+			if (activity.phase === "starting" || activity.phase === "listening") {
+				lastTapAt = 0;
+				requestFinish();
+				return;
+			}
+			if (activity.phase !== "idle") return;
+			const ts = now();
+			if (lastTapAt > 0 && ts - lastTapAt <= DOUBLE_TAP_WINDOW_MS) {
+				lastTapAt = 0;
+				startSession(true);
+			} else lastTapAt = ts;
+		},
+		onShortcutRelease() {
+			if (state.config.triggerMode !== "hold" || activity.phase === "idle" || !activity.session.shortcut) return;
+			if (activity.phase === "starting") {
+				abortSession(activity.session, null);
+				return;
+			}
+			if (activity.phase !== "listening") return;
+			if (now() - activity.session.startedAt < HOLD_MISFIRE_MS) abortSession(activity.session, null);
+			else requestFinish();
+		},
+		interrupt(token) {
+			if (activity.phase !== "idle" && (!token || "micToken" in activity && activity.micToken === token)) finishEarly(activity.session, t("Recording interrupted", "录音已中断"));
+		},
+		dispose() {
+			if (activity.phase !== "idle") abortSession(activity.session, null);
+			hud.dispose();
+		}
+	};
+}
+// src/sounds.ts
+var SAMPLE_RATE = 24e3;
+function synthEnvelope(durationMs, releaseMs, gain, sampleAt) {
+	const count = Math.max(1, Math.floor(SAMPLE_RATE * durationMs / 1e3));
+	const samples = new Float32Array(count);
+	const attack = Math.min(count / 4, Math.floor(SAMPLE_RATE * .008));
+	const release = Math.min(count / 2, Math.floor(SAMPLE_RATE * releaseMs / 1e3));
+	for (let i = 0; i < count; i++) {
+		let env = 1;
+		if (i < attack) env = i / Math.max(1, attack);
+		else if (i > count - release) env = (count - i) / Math.max(1, release);
+		samples[i] = sampleAt(i, count) * env * gain;
+	}
+	return samples;
+}
+function synthSweep(f0, f1, durationMs, gain) {
+	let phase = 0;
+	return synthEnvelope(durationMs, 20, gain, (i, count) => {
+		const freq = f0 + (f1 - f0) * (i / count);
+		phase += 2 * Math.PI * freq / SAMPLE_RATE;
+		return Math.sin(phase);
+	});
+}
+function synthChord(freqs, durationMs, gain) {
+	const scale = 1 / Math.max(1, freqs.length);
+	return synthEnvelope(durationMs, 30, gain, (i) => {
+		let sum = 0;
+		for (const freq of freqs) sum += Math.sin(2 * Math.PI * freq * i / SAMPLE_RATE);
+		return sum * scale;
+	});
+}
+var SoundEffects = class {
+	sounds = /* @__PURE__ */ new Map();
+	play(kind, enabled) {
+		if (!enabled || !$metrix.audio?.createSound) return;
+		let pending = this.sounds.get(kind);
+		if (!pending) {
+			const samples = kind === "start" ? synthSweep(587, 784, 55, .16) : kind === "success" ? synthChord([659, 880], 78, .18) : synthSweep(330, 233, 95, .18);
+			pending = $metrix.audio.createSound({
+				samples,
+				sampleRate: SAMPLE_RATE,
+				channels: 1
+			}).catch(() => null);
+			this.sounds.set(kind, pending);
+		}
+		pending.then((handle) => handle?.play({ volume: .7 })).catch(() => {});
+	}
+	dispose() {
+		const all = [...this.sounds.values()];
+		this.sounds.clear();
+		for (const pending of all) pending.then((handle) => handle?.close()).catch(() => {});
+	}
+};
+// src/usage.ts
+var STORAGE_KEY = "tinykoe.usage.v1";
+var WEEKS_COUNT = 53;
+function formatDayKey(date) {
+	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+function startOfLocalDay(date) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+function addDays(date, delta) {
+	return new Date(date.getFullYear(), date.getMonth(), date.getDate() + delta);
+}
+var UsageStore = class {
+	days = {};
+	lastPersisted = null;
+	restore() {
+		try {
+			const raw = localStorage.getItem(STORAGE_KEY);
+			if (!raw) {
+				this.days = {};
+				this.lastPersisted = null;
+				return;
+			}
+			const parsed = JSON.parse(raw);
+			const clean = {};
+			for (const [key, value] of Object.entries(parsed)) {
+				if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || !value || typeof value !== "object") continue;
+				const item = value;
+				const sessions = typeof item.sessions === "number" && item.sessions > 0 ? Math.floor(item.sessions) : 0;
+				const chars = typeof item.chars === "number" && item.chars > 0 ? Math.floor(item.chars) : 0;
+				const seconds = typeof item.seconds === "number" && item.seconds > 0 ? Math.floor(item.seconds) : 0;
+				if (sessions > 0 || chars > 0 || seconds > 0) clean[key] = {
+					sessions,
+					chars,
+					seconds
+				};
+			}
+			this.days = clean;
+			this.lastPersisted = JSON.stringify(clean);
+		} catch {
+			this.days = {};
+			this.lastPersisted = null;
+		}
+	}
+	persist() {
+		const serialized = JSON.stringify(this.days);
+		if (serialized === this.lastPersisted) return;
+		try {
+			localStorage.setItem(STORAGE_KEY, serialized);
+			this.lastPersisted = serialized;
+		} catch {}
+	}
+	record(chars, seconds, now = /* @__PURE__ */ new Date()) {
+		const key = formatDayKey(now);
+		const current = this.days[key] ?? {
+			sessions: 0,
+			chars: 0,
+			seconds: 0
+		};
+		this.days[key] = {
+			sessions: current.sessions + 1,
+			chars: current.chars + Math.max(0, Math.round(chars)),
+			seconds: current.seconds + Math.max(0, Math.round(seconds))
+		};
+		this.persist();
+	}
+	clear() {
+		if (Object.keys(this.days).length === 0) return;
+		this.days = {};
+		this.persist();
+	}
+	entry(key) {
+		return this.days[key] ?? {
+			sessions: 0,
+			chars: 0,
+			seconds: 0
+		};
+	}
+	stats(now = /* @__PURE__ */ new Date()) {
+		const today = startOfLocalDay(now);
+		const todayEntry = this.entry(formatDayKey(today));
+		let totalChars = 0;
+		let totalSeconds = 0;
+		for (const entry of Object.values(this.days)) {
+			totalChars += entry.chars;
+			totalSeconds += entry.seconds;
+		}
+		let cursor = today;
+		if (this.entry(formatDayKey(cursor)).sessions === 0) cursor = addDays(cursor, -1);
+		let streakDays = 0;
+		while (this.entry(formatDayKey(cursor)).sessions > 0) {
+			streakDays++;
+			cursor = addDays(cursor, -1);
+		}
+		return {
+			todayChars: todayEntry.chars,
+			todaySessions: todayEntry.sessions,
+			totalChars,
+			totalSeconds,
+			streakDays
+		};
+	}
+	heatmap(now = /* @__PURE__ */ new Date()) {
+		const today = startOfLocalDay(now);
+		const todayTime = today.getTime();
+		const start = addDays(addDays(today, 6 - today.getDay()), -370);
+		const nonZeroChars = [];
+		for (let i = 0; i < 371; i++) {
+			const date = addDays(start, i);
+			if (date.getTime() > todayTime) continue;
+			const chars = this.entry(formatDayKey(date)).chars;
+			if (chars > 0) nonZeroChars.push(chars);
+		}
+		nonZeroChars.sort((a, b) => a - b);
+		const quantile = (p) => {
+			if (nonZeroChars.length === 0) return 0;
+			const idx = Math.min(nonZeroChars.length - 1, Math.floor(p * (nonZeroChars.length - 1)));
+			return nonZeroChars[idx] ?? 0;
+		};
+		const q1 = quantile(.25);
+		const q2 = quantile(.5);
+		const q3 = quantile(.75);
+		const levelFor = (chars) => {
+			if (chars <= 0) return 0;
+			if (chars <= q1) return 1;
+			if (chars <= q2) return 2;
+			if (chars <= q3) return 3;
+			return 4;
+		};
+		const weeks = [];
+		const months = [];
+		let lastMonth = -1;
+		for (let w = 0; w < WEEKS_COUNT; w++) {
+			const col = [];
+			for (let d = 0; d < 7; d++) {
+				const date = addDays(start, w * 7 + d);
+				const future = date.getTime() > todayTime;
+				const key = formatDayKey(date);
+				const entry = future ? {
+					sessions: 0,
+					chars: 0,
+					seconds: 0
+				} : this.entry(key);
+				col.push({
+					key,
+					chars: entry.chars,
+					sessions: entry.sessions,
+					seconds: entry.seconds,
+					level: future ? 0 : levelFor(entry.chars),
+					future
+				});
+				if (d === 0 && !future) {
+					const month = date.getMonth();
+					if (month !== lastMonth) {
+						months.push({
+							weekIndex: w,
+							month
+						});
+						lastMonth = month;
+					}
+				}
+			}
+			weeks.push(col);
+		}
+		return {
+			weeks,
+			months,
+			activeDays: nonZeroChars.length
+		};
+	}
+};
+function formatSpeakingTime(seconds, zh) {
+	const s = Math.max(0, Math.round(seconds));
+	if (s < 60) return zh ? `${s} 秒` : `${s}s`;
+	const m = Math.floor(s / 60);
+	const rem = s % 60;
+	if (m < 60) return zh ? rem ? `${m} 分 ${rem} 秒` : `${m} 分` : rem ? `${m}m ${rem}s` : `${m}m`;
+	const h = Math.floor(m / 60);
+	const remM = m % 60;
+	return zh ? remM ? `${h} 时 ${remM} 分` : `${h} 小时` : remM ? `${h}h ${remM}m` : `${h}h`;
+}
+// src/ui-heatmap.ts
+var HEATMAP_LIGHT = [
+	"#DCE4EC",
+	"#A7E8DC",
+	"#55CBB7",
+	"#189E8B",
+	"#0B665D"
+];
+var HEATMAP_DARK = [
+	"#242B33",
+	"#114440",
+	"#166E66",
+	"#20A698",
+	"#3CE0CC"
+];
+var MONTHS_EN = [
+	"Jan",
+	"Feb",
+	"Mar",
+	"Apr",
+	"May",
+	"Jun",
+	"Jul",
+	"Aug",
+	"Sep",
+	"Oct",
+	"Nov",
+	"Dec"
+];
+function monthText(month, zh) {
+	return zh ? `${month + 1}月` : MONTHS_EN[month] ?? "";
+}
+function formatDayDetail(cell, zh) {
+	return zh ? `${cell.key} · ${cell.chars.toLocaleString()} 字 · ${cell.sessions} 次 · ${formatSpeakingTime(cell.seconds, true)}` : `${cell.key} · ${plural(cell.chars, "char")} · ${plural(cell.sessions, "session")} · ${formatSpeakingTime(cell.seconds, false)}`;
+}
+function findSelectedCell(weeks, key) {
+	for (const week of weeks) for (const cell of week) if (!cell.future && cell.key === key) return cell;
+}
+function metricColumn(label, value) {
+	return h("Column", {
+		grow: 1,
+		minWidth: 0,
+		gap: 2
+	}, text(label, {
+		fontSize: 10.5,
+		textColor: "textMuted",
+		...line
+	}), text(value, {
+		fontSize: 15,
+		fontWeight: 700,
+		fontFeatures: "tnum",
+		...line
+	}));
+}
+/** Compact 4-column single-row summary strip with aligned baselines. */
+function usageSummaryStrip(state) {
+	const t = translate(state.zh);
+	const { usageStats } = state;
+	return row({
+		fillWidth: true,
+		alignItems: "start",
+		gap: 10,
+		padding: [2, 2]
+	}, metricColumn(t("Today", "今日"), state.zh ? `${usageStats.todayChars.toLocaleString()} 字` : usageStats.todayChars.toLocaleString()), metricColumn(t("Total", "累计"), state.zh ? `${usageStats.totalChars.toLocaleString()} 字` : usageStats.totalChars.toLocaleString()), metricColumn(t("Time", "时长"), formatSpeakingTime(usageStats.totalSeconds, state.zh)), metricColumn(t("Streak", "连续"), state.zh ? `${usageStats.streakDays} 天` : `${usageStats.streakDays}d`));
+}
+/** Integrated usage section embedded directly on the Dictate home screen. */
+function usageSection(state, actions, dark) {
+	const t = translate(state.zh);
+	const { usageStats, heatmap, selectedDayKey } = state;
+	const palette = dark ? HEATMAP_DARK : HEATMAP_LIGHT;
+	const selectedCell = findSelectedCell(heatmap.weeks, selectedDayKey);
+	const CELL_SIZE = 6;
+	const CELL_GAP = 1;
+	const totalWeeks = heatmap.weeks.length;
+	const gridWidth = totalWeeks * CELL_SIZE + Math.max(0, totalWeeks - 1) * CELL_GAP;
+	const monthSpans = [];
+	if (heatmap.months.length > 0 && heatmap.months[0].weekIndex > 0) monthSpans.push({
+		label: "",
+		weeks: heatmap.months[0].weekIndex
+	});
+	for (let i = 0; i < heatmap.months.length; i++) {
+		const current = heatmap.months[i];
+		const nextWeek = heatmap.months[i + 1]?.weekIndex ?? totalWeeks;
+		const spanWeeks = Math.max(0, nextWeek - current.weekIndex);
+		monthSpans.push({
+			label: spanWeeks >= 3 ? monthText(current.month, state.zh) : "",
+			weeks: spanWeeks
+		});
+	}
+	return h("Column", {
+		fillWidth: true,
+		gap: 10
+	}, usageSummaryStrip(state), surfaceGroup({
+		padding: [10, 12],
+		gap: 7
+	}, row({
+		fillWidth: true,
+		gap: 6
+	}, text(t("Activity", "听写活跃"), {
+		fontSize: 12,
+		fontWeight: 600
+	}), text(state.zh ? `· 活跃 ${heatmap.activeDays} 天` : `· ${plural(heatmap.activeDays, "active day")}`, {
+		fontSize: 11,
+		textColor: "textMuted",
+		fontFeatures: "tnum",
+		grow: 1,
+		...line
+	}), usageStats.totalChars > 0 && tool("delete-bin-line", t("Clear usage statistics", "清空用量统计"), () => actions.askClearUsage(true), t("Clear usage statistics", "清空用量统计"), 24)), h("Column", {
+		fillWidth: true,
+		alignItems: "center",
+		gap: 3
+	}, h("Row", {
+		width: gridWidth,
+		gap: 0,
+		alignItems: "center"
+	}, ...monthSpans.map((span, idx) => {
+		const isLast = idx === monthSpans.length - 1;
+		const spanWidth = span.weeks * 7 - (isLast ? CELL_GAP : 0);
+		return h("Box", {
+			width: Math.max(0, spanWidth),
+			height: 13,
+			alignItems: "start"
+		}, span.label ? text(span.label, {
+			fontSize: 9,
+			textColor: "textMuted",
+			singleLine: true
+		}) : null);
+	})), h("Row", {
+		width: gridWidth,
+		gap: CELL_GAP,
+		alignItems: "start"
+	}, ...heatmap.weeks.map((week) => h("Column", {
+		gap: CELL_GAP,
+		alignItems: "start"
+	}, ...week.map((cell) => {
+		if (cell.future) return h("Box", {
+			width: CELL_SIZE,
+			height: CELL_SIZE,
+			radius: 1.5,
+			background: "transparent"
+		});
+		const detail = formatDayDetail(cell, state.zh);
+		const isSelected = cell.key === selectedDayKey;
+		return h("ButtonBase", {
+			...interactive,
+			label: detail,
+			tooltip: detail,
+			width: CELL_SIZE,
+			height: CELL_SIZE,
+			radius: 1.5,
+			background: palette[cell.level],
+			...isSelected ? { border: [1, "text"] } : {},
+			hover: { opacity: .78 },
+			pressed: { opacity: .65 },
+			onClick: () => actions.selectDay(cell.key)
+		});
+	}))))), row({
+		fillWidth: true,
+		paddingTop: 1
+	}, selectedCell ? text(formatDayDetail(selectedCell, state.zh), {
+		fontSize: 10.5,
+		textColor: "textMuted",
+		fontFeatures: "tnum",
+		grow: 1,
+		...line
+	}) : text(t("Click any day for details.", "点击任意日期查看明细。"), {
+		fontSize: 10.5,
+		textColor: "textMuted",
+		grow: 1,
+		...line
+	}), row({
+		gap: 3,
+		shrink: 0
+	}, text(t("Less", "少"), {
+		fontSize: 9.5,
+		textColor: "textMuted"
+	}), ...palette.map((color) => h("Box", {
+		width: 6.5,
+		height: 6.5,
+		radius: 1.5,
+		background: color
+	})), text(t("More", "多"), {
+		fontSize: 9.5,
+		textColor: "textMuted"
+	})))));
+}
+// src/ui-dictate.ts
+function deliveryBadgeLabel(status, zh) {
+	const t = translate(zh);
+	if (status === "pasted") return t("Pasted", "已写入");
+	if (status === "copied") return t("Copied", "已复制");
+	return t("Partial", "部分结果");
+}
+function shortcutSubtitle(state) {
+	const t = translate(state.zh);
+	if (state.shortcutError) return t("Registration failed — pick another key", "注册失败，请换一个按键");
+	if (!state.config.shortcut) return t("Set a global shortcut to dictate anywhere", "设置全局快捷键，即可跨应用听写");
+	return t(`${triggerModeLabel(state.config.triggerMode, false)} · Esc to cancel`, `${triggerModeLabel(state.config.triggerMode, true)} · 按 Esc 取消`);
+}
+/** Compact two-row command strip combining Shortcut + Active Engine without bulky double cards. */
+function quickControlStrip(state, actions) {
+	const t = translate(state.zh);
+	const activeEngine = state.config.engine;
+	const hasKey = state.apiKeys[activeEngine];
+	const modelText = activeModelLabel(activeEngine, state.config.geminiModel, state.config.openaiModel, state.doubaoPlan, state.zh);
+	const keyText = state.config.shortcut ? formatShortcutLabel(state.config.shortcut, state.zh) : t("Set Key", "设置快捷键");
+	return surfaceGroup({ gap: 0 }, h("ButtonBase", {
+		...interactive,
+		label: t("Configure shortcut", "配置快捷键"),
+		fillWidth: true,
+		padding: [9, 12],
+		radius: 9,
+		background: "transparent",
+		hover: { background: "text/5" },
+		pressed: { background: "text/9" },
+		onClick: () => actions.openSettings("inputs")
+	}, row({
+		fillWidth: true,
+		gap: 9
+	}, icon("keyboard-line", 15, state.shortcutError ? "danger" : "textMuted"), text(shortcutSubtitle(state), {
+		fontSize: 12,
+		textColor: state.shortcutError ? "danger" : "text",
+		grow: 1,
+		...line
+	}), h("Box", {
+		padding: [3, 8],
+		minHeight: 24,
+		radius: 6,
+		background: "surface",
+		border: [1, state.shortcutError ? "danger" : "border"],
+		center: true,
+		shrink: 0
+	}, text(keyText, {
+		fontSize: 11.5,
+		fontWeight: 600,
+		singleLine: true
+	})))), divider(12), row({
+		fillWidth: true,
+		padding: [
+			6,
+			10,
+			6,
+			12
+		],
+		gap: 8
+	}, h("ButtonBase", {
+		...interactive,
+		label: t("Switch speech engine", "切换语音引擎"),
+		grow: 1,
+		minWidth: 0,
+		padding: [4, 2],
+		radius: 7,
+		background: "transparent",
+		hover: { background: "text/5" },
+		pressed: { background: "text/9" },
+		onClick: () => actions.setTab("provider")
+	}, row({
+		fillWidth: true,
+		gap: 8
+	}, icon(hasKey ? "cpu-line" : "key-2-line", 15, hasKey ? "accent" : "warning"), text(engineLabel(activeEngine, state.zh), {
+		fontSize: 12.5,
+		fontWeight: 600,
+		shrink: 0
+	}), text(hasKey ? modelText : t("API key required", "未配置 API Key"), {
+		fontSize: 11.5,
+		textColor: hasKey ? "textMuted" : "warning",
+		grow: 1,
+		...line
+	}), hasKey && icon("arrow-right-s-line", 15, "textMuted"))), !hasKey && button(t("Add Key", "去配置"), () => actions.openSettings("inputs"), {
+		compact: true,
+		primary: true
+	})));
+}
+/** Single-line inline permission notice; disappears completely once granted. */
+function permissionRow(state, actions) {
+	const t = translate(state.zh);
+	const missingKey = !state.apiKeys[state.config.engine];
+	if (!state.microphone) return row({
+		fillWidth: true,
+		padding: [
+			8,
+			10,
+			8,
+			12
+		],
+		radius: 9,
+		background: "warning/10",
+		border: [1, "warning/35"],
+		gap: 9
+	}, icon("mic-off-line", 15, "warning"), text(t("Allow Microphone access in Privacy to dictate.", "在隐私中开启麦克风权限后即可听写。"), {
+		fontSize: 12,
+		textColor: "text",
+		grow: 1,
+		wrap: true
+	}), button(t("Privacy", "隐私设置"), () => actions.openSettings("privacy"), {
+		compact: true,
+		primary: !missingKey,
+		subtle: missingKey
+	}));
+	if (state.insertion === "disabled" || state.insertion === "needsAccess") {
+		const needsSystem = state.insertion === "needsAccess";
+		return row({
+			fillWidth: true,
+			padding: [
+				7,
+				10,
+				7,
+				12
+			],
+			radius: 9,
+			background: "surfaceHover",
+			border: [1, "border"],
+			gap: 9
+		}, icon(needsSystem ? "shield-keyhole-line" : "edit-line", 14, "textMuted"), text(needsSystem ? t("Grant macOS Accessibility to paste automatically.", "授予辅助功能权限即可自动写入。") : t("Allow Text Insertion in Privacy to paste in other apps.", "开启「写入文字」即可跨应用输入。"), {
+			fontSize: 11.5,
+			textColor: "textMuted",
+			grow: 1,
+			wrap: true
+		}), button(needsSystem ? t("System", "系统设置") : t("Allow", "去开启"), () => needsSystem ? actions.openAccessibility() : actions.openSettings("privacy"), {
+			compact: true,
+			subtle: true
+		}));
+	}
+	return null;
+}
+function dictateView(state, actions, dark) {
+	const t = translate(state.zh);
+	const activeEngine = state.config.engine;
+	const modelText = activeModelLabel(activeEngine, state.config.geminiModel, state.config.openaiModel, state.doubaoPlan, state.zh);
+	if (state.phase !== "idle") return h("Column", {
+		...body,
+		padding: [12, 16],
+		gap: 10
+	}, row({ fillWidth: true }, icon("voiceprint-line", 14, "accent"), text(`${engineLabel(activeEngine, state.zh)} · ${modelText}`, {
+		fontSize: 12,
+		fontWeight: 600,
+		textColor: "accent",
+		grow: 1,
+		...line
+	}), text(t("Esc to cancel", "按 Esc 取消"), {
+		fontSize: 11,
+		textColor: "textMuted"
+	})), state.liveText ? h("Scroll", {
+		key: "panel-live-transcript",
+		...body,
+		followEnd: true,
+		padding: [4, 2]
+	}, text(state.liveText, {
+		fillWidth: true,
+		fontSize: 18,
+		lineHeight: 1.55,
+		wrap: true,
+		selectable: true,
+		selectionColor: "selection"
+	})) : h("Column", {
+		...body,
+		justify: "center",
+		alignItems: "center",
+		gap: 6
+	}, text(state.phase === "finishing" ? t("Transcribing audio…", "正在识别语音…") : state.streamsLive ? t("Start speaking…", "请开始说话…") : t("Listening… transcript appears on release", "正在录音… 松开后显示结果"), {
+		fontSize: 15,
+		textColor: "textMuted",
+		textAlign: "center",
+		wrap: true
+	})));
+	return h("Scroll", {
+		key: "dictate-scroll",
+		...body,
+		padding: [
+			12,
+			16,
+			12,
+			16
+		],
+		gap: 12
+	}, quickControlStrip(state, actions), permissionRow(state, actions), state.lastResult ? h("Column", {
+		fillWidth: true,
+		gap: 12
+	}, surfaceGroup({
+		padding: [10, 12],
+		gap: 8,
+		background: "surface"
+	}, row({
+		fillWidth: true,
+		gap: 6
+	}, text(t("Last Result", "本次结果"), {
+		fontSize: 12,
+		fontWeight: 600,
+		grow: 1
+	}), badge(deliveryBadgeLabel(state.lastResult.status, state.zh), state.lastResult.status.startsWith("partial") ? "warning" : "success", "surfaceHover"), tool("file-copy-line", t("Copy", "复制"), () => actions.copyLastResult(), void 0, 24), tool("close-line", t("Dismiss", "清除"), () => actions.clearLastResult(), void 0, 24)), text(state.lastResult.text, {
+		fillWidth: true,
+		fontSize: 14,
+		lineHeight: 1.5,
+		wrap: true,
+		selectable: true,
+		selectionColor: "selection"
+	})), usageSummaryStrip(state)) : usageSection(state, actions, dark));
+}
+// src/ui-hud.ts
+function levelMeter(state, bars = 15) {
+	const percent = Math.round(clamp01(state.levels.at(-1) ?? 0) * 100);
+	return row({
+		gap: 2.5,
+		height: 22,
+		shrink: 0,
+		label: translate(state.zh)(`Microphone level ${percent}%`, `麦克风音量 ${percent}%`)
+	}, ...Array.from({ length: bars }, (_, index) => {
+		const value = clamp01(state.levels.at(index - bars) ?? 0);
+		return h("Box", {
+			width: 3,
+			height: 4 + Math.round(value * 18),
+			radius: 1.5,
+			background: value > .02 ? "accent" : "accent/40"
+		});
+	}));
+}
+function hudActionButton(label, iconName, primary, onClick) {
+	return h("ButtonBase", {
+		inputRegion: true,
+		cursor: "pointer",
+		focusRingColor: "focus",
+		label,
+		tooltip: label,
+		width: 24,
+		height: 24,
+		radius: 12,
+		background: primary ? "accent" : "text/12",
+		hover: { background: primary ? "accentHover" : "text/22" },
+		pressed: { background: primary ? "accentPressed" : "text/30" },
+		onClick
+	}, icon(iconName, 14, primary ? "accentText" : "textMuted"));
+}
+function phaseStatusLabel(state, hudCompact = false) {
+	const t = translate(state.zh);
+	if (state.phase === "starting") return t("Starting…", "正在启动…");
+	if (state.phase === "finishing") return hudCompact ? t("Finishing…", "正在收尾…") : t("Transcribing…", "正在识别…");
+	return state.viaShortcut && state.config.triggerMode === "hold" ? t("Release to finish", "松开结束") : t("Listening", "录音中");
+}
+function overlayView(state, actions) {
+	const t = translate(state.zh);
+	const { phase, hudPill } = state;
+	if (phase === "idle" && !hudPill) return null;
+	let pillContent;
+	if (hudPill) {
+		const iconName = hudPill.kind === "pasted" ? "check-line" : hudPill.kind === "copied" ? "file-copy-line" : hudPill.kind === "error" ? "error-warning-line" : "alert-line";
+		const color = hudPill.kind === "pasted" ? "success" : hudPill.kind === "copied" ? "text" : hudPill.kind === "error" ? "danger" : "warning";
+		pillContent = row({
+			gap: 7,
+			padding: [2, 4]
+		}, icon(iconName, 16, color), text(hudPill.message, {
+			fontSize: 13,
+			fontWeight: 600,
+			textColor: color,
+			wrap: true,
+			maxWidth: 420
+		}));
+	} else if (phase === "finishing" && !state.liveText) pillContent = row({
+		gap: 8,
+		padding: [2, 4]
+	}, h("Spinner", {
+		width: 15,
+		height: 15,
+		textColor: "accent"
+	}), text(t("Transcribing…", "正在识别…"), {
+		fontSize: 13,
+		fontWeight: 600,
+		textColor: "text"
+	}));
+	else {
+		const showSpinner = phase === "starting" || phase === "finishing";
+		pillContent = h("Column", {
+			alignItems: "center",
+			gap: 8,
+			minWidth: 0,
+			maxWidth: 520
+		}, !!state.liveText && h("Scroll", {
+			key: "hud-live-text",
+			followEnd: true,
+			maxHeight: 112,
+			minHeight: 0,
+			shrink: 1
+		}, text(state.liveText, {
+			fontSize: 16,
+			lineHeight: 1.45,
+			fontWeight: 500,
+			textColor: "text",
+			wrap: true
+		})), row({
+			gap: 10,
+			alignItems: "center",
+			justify: "center"
+		}, hudActionButton(t("Cancel dictation", "取消听写"), "close-line", false, () => actions.cancelRecord()), showSpinner ? row({
+			gap: 7,
+			paddingRight: 4
+		}, h("Spinner", {
+			width: 14,
+			height: 14,
+			textColor: "accent"
+		}), text(phaseStatusLabel(state, true), {
+			fontSize: 12.5,
+			fontWeight: 600,
+			textColor: "text"
+		})) : levelMeter(state, 15), phase === "listening" && hudActionButton(t("Finish dictation", "结束听写"), "check-line", true, () => actions.finishRecord())));
+	}
+	return h("Column", {
+		fill: true,
+		justify: "end",
+		alignItems: "center",
+		padding: [
+			24,
+			16,
+			72,
+			16
+		],
+		ignoreInput: true
+	}, h("Themed", {
+		...theme(true),
+		background: "#11151AF2",
+		radius: 22,
+		border: [1, "#FFFFFF1C"],
+		padding: [10, 14],
+		minWidth: 140,
+		maxWidth: 560,
+		minHeight: 0,
+		shrink: 1,
+		alignItems: "center"
+	}, pillContent));
+}
+function trayView(state, actions) {
+	const t = translate(state.zh);
+	const active = state.phase === "starting" || state.phase === "listening";
+	const busy = state.phase === "finishing";
+	const shortcutInfo = state.config.shortcut ? `${formatShortcutLabel(state.config.shortcut, state.zh)} · ${triggerModeLabel(state.config.triggerMode, state.zh)}` : t("No shortcut set", "未设置快捷键");
+	const statsSummary = state.zh ? `今日 ${state.usageStats.todayChars.toLocaleString()} 字 · 连续 ${state.usageStats.streakDays} 天` : `Today ${plural(state.usageStats.todayChars, "char")} · ${state.usageStats.streakDays}d streak`;
+	const pickedID = state.config.microphoneId;
+	const pickedName = state.config.microphoneName;
+	const connected = state.devices.some((d) => d.id === pickedID);
+	const micItems = [
+		{
+			id: "mic-default",
+			label: t("System Default", "系统默认"),
+			radio: true,
+			checked: pickedID === "",
+			onClick: () => actions.selectMicrophone("", "")
+		},
+		...pickedID && !connected ? [{
+			id: `mic-offline-${pickedID}`,
+			label: `${pickedName || pickedID} ${t("(not connected)", "（未连接）")}`,
+			radio: true,
+			checked: true,
+			disabled: true
+		}] : [],
+		...state.devices.map((device) => ({
+			id: `mic-${device.id}`,
+			label: device.isDefault ? `${device.name} ${t("(Default)", "（默认）")}` : device.name,
+			radio: true,
+			checked: pickedID === device.id,
+			onClick: () => actions.selectMicrophone(device.id, device.name)
+		}))
+	];
+	return {
+		icon: active ? "ri:record-circle-fill" : busy ? "ri:loader-4-line" : "ri:voiceprint-line",
+		tooltip: active ? t("TinyKoe · Listening", "TinyKoe · 录音中") : busy ? t("TinyKoe · Finishing", "TinyKoe · 识别中") : `TinyKoe · ${engineLabel(state.config.engine, state.zh)}`,
+		hideDefaultRefresh: true,
+		menu: [
+			{
+				id: "toggle-dictation",
+				label: active ? t("Stop Dictation", "停止听写") : t("Start Dictation", "开始听写"),
+				icon: active ? "ri:stop-circle-line" : "ri:mic-line",
+				disabled: busy,
+				onClick: () => actions.toggleRecord()
+			},
+			{ separator: true },
+			{
+				id: "shortcut-summary",
+				label: shortcutInfo,
+				disabled: true
+			},
+			{
+				id: "today-summary",
+				label: statsSummary,
+				disabled: true
+			},
+			{ separator: true },
+			{
+				id: "engine-menu",
+				label: t("Engine", "语音引擎"),
+				items: [
+					"gemini",
+					"doubao",
+					"openai"
+				].map((eng) => ({
+					id: `engine-${eng}`,
+					label: engineLabel(eng, state.zh),
+					radio: true,
+					checked: state.config.engine === eng,
+					onClick: () => actions.selectEngine(eng)
+				}))
+			},
+			{
+				id: "mic-menu",
+				label: t("Microphone", "麦克风"),
+				items: micItems
+			},
+			{ separator: true },
+			{
+				id: "open-privacy",
+				label: t("Privacy Settings…", "隐私设置…"),
+				onClick: () => actions.openSettings("privacy")
+			},
+			{
+				id: "open-settings",
+				label: t("Settings…", "设置…"),
+				onClick: () => actions.openSettings("inputs")
+			}
+		]
+	};
+}
+function recordingFooterStatus(state) {
+	if (state.phase === "idle") return null;
+	return row({
+		minWidth: 0,
+		gap: 8
+	}, state.phase === "listening" ? levelMeter(state, 12) : h("Spinner", {
+		width: 15,
+		height: 15,
+		textColor: "accent"
+	}), text(phaseStatusLabel(state), {
+		...line,
+		fontWeight: 600
+	}));
+}
+// src/ui-provider.ts
+var ENGINES = [
+	"gemini",
+	"doubao",
+	"openai"
+];
+var GEMINI_MODELS = [{
+	id: "gemini-transcribe-live-1",
+	en: "Live streaming · shows words as you speak",
+	zh: "实时流式 · 边说边出字，松开快速收尾"
+}, {
+	id: "gemini-transcribe-1",
+	en: "Upload on release · ~half cost, not stored by Google",
+	zh: "松开后上传 · 单价约一半，Google 不留存记录"
+}];
+var OPENAI_MODELS = [{
+	id: "gpt-live-transcribe",
+	en: "Live streaming · real-time captions while speaking",
+	zh: "实时流式 · 悬浮窗边说边显示字幕"
+}, {
+	id: "gpt-transcribe",
+	en: "Upload on release · highest accuracy, lower cost",
+	zh: "松开后上传 · 准确率更高、费用更低"
+}];
+function modelSection(title, options, current, zh, onSelect) {
+	return h("Column", {
+		fillWidth: true,
+		gap: 5
+	}, text(title, {
+		fontSize: 11,
+		fontWeight: 600,
+		textColor: "textMuted",
+		paddingLeft: 2
+	}), surfaceGroup({
+		padding: 3,
+		gap: 2
+	}, ...options.map((opt) => {
+		const selected = opt.id === current;
+		return h("ButtonBase", {
+			...interactive,
+			label: opt.id,
+			fillWidth: true,
+			padding: [8, 10],
+			radius: 7,
+			background: selected ? "accent/10" : "transparent",
+			hover: { background: selected ? "accent/14" : "text/5" },
+			pressed: { background: "text/9" },
+			onClick: () => onSelect(opt.id)
+		}, row({
+			fillWidth: true,
+			gap: 9
+		}, icon(selected ? "radio-button-fill" : "checkbox-blank-circle-line", 15, selected ? "accent" : "textMuted"), h("Column", {
+			grow: 1,
+			minWidth: 0,
+			gap: 2
+		}, text(opt.id, {
+			fontSize: 12.5,
+			fontWeight: selected ? 600 : 500,
+			...line
+		}), text(zh ? opt.zh : opt.en, {
+			fontSize: 11,
+			textColor: "textMuted",
+			wrap: true
+		}))));
+	})));
+}
+function apiKeyStatusText(state, engine, hasKey) {
+	const t = translate(state.zh);
+	if (!hasKey) return t("Missing", "未配置");
+	if (engine === "doubao") return state.doubaoPlan === "agent-plan" ? t("Saved · Agent Plan", "已存钥匙串 · Agent Plan") : t("Saved · Pay-as-you-go", "已存钥匙串 · 按量付费");
+	return t("Saved in Keychain", "已存于钥匙串");
+}
+function providerView(state, actions) {
+	const t = translate(state.zh);
+	const engine = state.config.engine;
+	const hasKey = state.apiKeys[engine];
+	const isTesting = state.test.kind === "testing" && state.test.engine === engine;
+	const testResult = state.test.kind !== "idle" && state.test.engine === engine ? state.test : null;
+	const { hotwordFit } = state.config;
+	const overBudget = hotwordFit.dropped > 0;
+	const supportsContext = engineSupportsWindowContext(engine);
+	const supportsShot = engineSupportsScreenshot(engine);
+	return h("Scroll", {
+		key: "provider-scroll",
+		...body,
+		padding: [
+			12,
+			16,
+			16,
+			16
+		],
+		gap: 10
+	}, segmentedControl(ENGINES.map((id) => ({
+		label: engineLabel(id, state.zh),
+		selected: id === engine,
+		dot: state.apiKeys[id],
+		onClick: () => actions.selectEngine(id)
+	})), true), surfaceGroup({
+		padding: [10, 12],
+		gap: 8
+	}, row({
+		fillWidth: true,
+		gap: 6
+	}, text(t("API Key", "API 密钥"), {
+		fontSize: 12,
+		fontWeight: 600
+	}), h("Box", {
+		width: 6,
+		height: 6,
+		radius: 3,
+		background: hasKey ? "success" : "warning"
+	}), text(apiKeyStatusText(state, engine, hasKey), {
+		fontSize: 11.5,
+		textColor: hasKey ? "textMuted" : "warning",
+		grow: 1,
+		...line
+	})), row({
+		fillWidth: true,
+		gap: 8
+	}, button(hasKey ? t("Edit Key", "修改密钥") : t("Configure Key", "填写密钥"), () => actions.openSettings("inputs"), {
+		icon: "key-2-line",
+		primary: !hasKey,
+		subtle: hasKey,
+		compact: true
+	}), button(isTesting ? t("Testing…", "测试中…") : t("Test", "连通测试"), () => actions.testProvider(), {
+		icon: isTesting ? "loader-4-line" : "pulse-line",
+		primary: hasKey,
+		subtle: !hasKey,
+		disabled: !hasKey || isTesting,
+		compact: true
+	})), testResult && testResult.kind !== "testing" && row({
+		fillWidth: true,
+		padding: [6, 9],
+		radius: 7,
+		background: "surface",
+		border: [1, testResult.kind === "ok" ? "success/40" : "danger/40"],
+		gap: 6
+	}, icon(testResult.kind === "ok" ? "checkbox-circle-line" : "error-warning-line", 14, testResult.kind === "ok" ? "success" : "danger"), text(testResult.kind === "ok" ? testResult.detail : testResult.message, {
+		fontSize: 11.5,
+		textColor: testResult.kind === "ok" ? "success" : "danger",
+		grow: 1,
+		wrap: true
+	}))), engine === "gemini" && modelSection(t("Model", "识别模型"), GEMINI_MODELS, state.config.geminiModel, state.zh, (m) => actions.selectGeminiModel(m)), engine === "openai" && modelSection(t("Model", "识别模型"), OPENAI_MODELS, state.config.openaiModel, state.zh, (m) => actions.selectOpenAIModel(m)), surfaceGroup({
+		padding: [10, 12],
+		gap: 6
+	}, row({
+		fillWidth: true,
+		gap: 8
+	}, h("Column", {
+		grow: 1,
+		minWidth: 0,
+		gap: 2
+	}, text(t("Hotwords & Context", "热词与上下文"), {
+		fontSize: 12,
+		fontWeight: 600
+	}), text(state.zh ? `热词 ${hotwordFit.totalTerms} 条 · 约 ${hotwordFit.totalTokens} / 100 tokens` : `${plural(hotwordFit.totalTerms, "hotword")} · ~${hotwordFit.totalTokens} / 100 tokens`, {
+		fontSize: 11.5,
+		textColor: overBudget ? "warning" : "textMuted",
+		fontFeatures: "tnum"
+	})), button(t("Edit", "编辑"), () => actions.openSettings("inputs"), {
+		compact: true,
+		subtle: true
+	})), overBudget && text(state.zh ? `超出 100 token 预算，末尾 ${hotwordFit.dropped} 条热词将不会随流式请求发送。` : `Over the 100-token budget; ${hotwordFit.dropped} trailing ${hotwordFit.dropped === 1 ? "term" : "terms"} will not be sent.`, {
+		fontSize: 11,
+		textColor: "warning",
+		wrap: true
+	}), supportsContext ? row({
+		fillWidth: true,
+		gap: 10,
+		paddingTop: 2
+	}, icon("window-line", 14, state.config.sendWindowContext && state.inputContext ? "accent" : "textMuted"), text(!state.config.sendWindowContext ? t("Window context: Off", "窗口上下文：已关闭") : state.inputContext ? t("Window context: Active (passwords never read)", "窗口上下文：已启用（永不读取密码框）") : t("Window context: Allow Input Context in Privacy", "窗口上下文：需在隐私中开启「输入上下文」"), {
+		fontSize: 11,
+		textColor: "textMuted",
+		grow: 1,
+		wrap: true
+	}), state.config.sendWindowContext && !state.inputContext && button(t("Privacy", "去开启"), () => actions.openSettings("privacy"), {
+		compact: true,
+		subtle: true
+	})) : text(t("Gemini supports custom hotwords and does not read window context.", "Gemini 支持热词词表，不读取窗口上下文。"), {
+		fontSize: 11,
+		textColor: "textMuted",
+		wrap: true
+	}), supportsShot && row({
+		fillWidth: true,
+		gap: 10
+	}, icon("screenshot-2-line", 14, state.config.includeScreenshot ? "accent" : "textMuted"), text(state.config.includeScreenshot ? t("Window screenshot: On (Doubao ASR)", "窗口截图：已开启（仅豆包 ASR）") : t("Window screenshot: Off (optional)", "窗口截图：关闭（可选）"), {
+		fontSize: 11,
+		textColor: "textMuted",
+		grow: 1,
+		wrap: true
+	}), state.config.includeScreenshot && $metrix.platform === "darwin" && button(t("Screen Access", "录屏权限"), () => actions.openScreenRecording(), {
+		compact: true,
+		subtle: true
+	}))));
+}
+// src/view.ts
+/** Compact two-tab switcher integrated into the single header row (eliminates separate tab bar). */
+function headerSegment(state, actions) {
+	const t = translate(state.zh);
+	return segmentedControl([{
+		label: t("Dictate", "听写"),
+		selected: state.tab === "dictate",
+		onClick: () => actions.setTab("dictate")
+	}, {
+		label: t("Provider", "引擎"),
+		selected: state.tab === "provider",
+		onClick: () => actions.setTab("provider")
+	}]);
+}
+function idleFooterNote(state) {
+	const t = translate(state.zh);
+	const base = t("Zero transcript storage", "不保存转写原文");
+	if (state.config.pressReturnAfterPaste) return `${base} · ${t("Return after paste", "写后回车")}`;
+	return base;
+}
+function footerBar(state, actions) {
+	const t = translate(state.zh);
+	const idle = state.phase === "idle";
+	const listening = state.phase === "listening";
+	const canStart = state.microphone && state.apiKeys[state.config.engine];
+	return h("Column", {
+		fillWidth: true,
+		shrink: 0
+	}, divider(), row({
+		fillWidth: true,
+		padding: [9, 16],
+		gap: 8
+	}, idle ? row({
+		grow: 1,
+		minWidth: 0,
+		gap: 6
+	}, icon("shield-check-line", 13.5, "textMuted"), text(idleFooterNote(state), {
+		fontSize: 11.5,
+		textColor: "textMuted",
+		...line
+	})) : recordingFooterStatus(state), !idle && h("Spacer"), !idle && button(t("Cancel", "取消"), () => actions.cancelRecord(), { subtle: true }), idle ? button(t("Record", "录音"), () => actions.toggleRecord(), {
+		icon: "mic-fill",
+		primary: true,
+		disabled: !canStart
+	}) : listening && button(t("Finish", "完成"), () => actions.finishRecord(), {
+		icon: "stop-fill",
+		primary: true
+	})));
+}
+function view(state, actions, dark) {
+	const t = translate(state.zh);
+	const idle = state.phase === "idle";
+	const showProvider = state.tab === "provider" && idle;
+	const hud = overlayView(state, actions);
+	return {
+		tray: trayView(state, actions),
+		panel: h("Themed", {
+			...theme(dark),
+			preferredWidth: 440,
+			preferredHeight: 436,
+			fill: true,
+			minHeight: 0,
+			alignItems: "center"
+		}, h("Column", {
+			...body,
+			maxWidth: 560
+		}, row({
+			fillWidth: true,
+			shrink: 0,
+			padding: [
+				10,
+				14,
+				10,
+				16
+			],
+			gap: 8,
+			minHeight: 48
+		}, icon("voiceprint-line", 18, "accent"), text("TinyKoe", {
+			fontSize: 14.5,
+			fontWeight: 700,
+			shrink: 0
+		}), h("Spacer"), idle && headerSegment(state, actions), h("Spacer"), idle && tool("shield-keyhole-line", t("Privacy Settings", "隐私设置"), () => actions.openSettings("privacy"), t("Microphone, text insertion, and input context permissions", "麦克风、文字写入与输入上下文权限")), idle && tool("settings-3-line", t("Settings", "设置"), () => actions.openSettings("inputs"))), divider(), !!state.notice && h("Column", {
+			fillWidth: true,
+			shrink: 0
+		}, row({
+			fillWidth: true,
+			padding: [
+				5,
+				10,
+				5,
+				16
+			],
+			background: "surfaceHover",
+			gap: 8
+		}, icon("information-line", 14, "textMuted"), text(state.notice, {
+			fontSize: 12,
+			wrap: true,
+			minWidth: 0,
+			grow: 1
+		}), tool("close-line", t("Dismiss", "关闭"), () => actions.clearNotice(), void 0, 24)), divider()), showProvider ? providerView(state, actions) : dictateView(state, actions, dark), (!showProvider || !idle) && footerBar(state, actions), state.confirmClearUsage && confirmDialog(state.zh, t("Clear usage statistics?", "清空用量统计？"), t("All daily counts, speaking time, and streak history will be removed from this device.", "将清除本机保存的所有每日字数、说话时长和连续天数记录。"), t("Clear", "清空"), (ok) => ok ? actions.confirmClearUsage() : actions.askClearUsage(false), true))),
+		...hud && { overlay: hud }
+	};
+}
+// src/index.ts
+var scheme = typeof matchMedia === "function" ? matchMedia("(prefers-color-scheme: dark)") : null;
+var invalidate = () => $metrix.invalidate();
+var usage = new UsageStore();
+var sounds = new SoundEffects();
+var rawInputs = {};
+var overrides = {};
+var live = false;
+var registeredKey = "";
+var registeredMode = "hold";
+var shortcutTask = Promise.resolve();
+var testSeq = 0;
+function initialZh() {
+	if (typeof navigator === "undefined") return false;
+	return detectZh(Array.isArray(navigator.languages) && navigator.languages.length > 0 ? navigator.languages[0] : navigator.language);
+}
+function makeInitialState() {
+	const initialStats = usage.stats();
+	const initialHeatmap = usage.heatmap();
+	return {
+		get phase() {
+			return controller.phase;
+		},
+		get viaShortcut() {
+			return controller.viaShortcut;
+		},
+		get streamsLive() {
+			return controller.streamsLive;
+		},
+		zh: initialZh(),
+		tab: "dictate",
+		config: resolveConfig(rawInputs, overrides),
+		apiKeys: {
+			gemini: false,
+			doubao: false,
+			openai: false
+		},
+		doubaoPlan: null,
+		microphone: false,
+		insertion: "disabled",
+		inputContext: false,
+		muteAvailable: false,
+		shortcutError: false,
+		devices: [],
+		levels: [],
+		liveText: "",
+		lastResult: null,
+		notice: "",
+		hudPill: null,
+		test: { kind: "idle" },
+		usageStats: initialStats,
+		heatmap: initialHeatmap,
+		selectedDayKey: formatDayKey(/* @__PURE__ */ new Date()),
+		confirmClearUsage: false
+	};
+}
+var state = makeInitialState();
+function refreshUsage() {
+	state.usageStats = usage.stats();
+	state.heatmap = usage.heatmap();
+}
+function refreshSecrets() {
+	state.apiKeys = {
+		gemini: hasApiKey("gemini"),
+		doubao: hasApiKey("doubao"),
+		openai: hasApiKey("openai")
+	};
+	state.doubaoPlan = currentDoubaoPlan();
+}
+function syncConfig() {
+	state.config = resolveConfig(rawInputs, overrides);
+}
+var controller = createSessionController({
+	state,
+	usage,
+	sounds,
+	refreshUsage,
+	invalidate
+});
+async function refreshDevices() {
+	if (!state.microphone) {
+		state.devices = [];
+		return;
+	}
+	const list = await $metrix.system("microphone.devices").catch(() => []);
+	state.devices = Array.isArray(list) ? list.filter((d) => d.kind === "microphone").map((d) => ({
+		id: d.id,
+		name: d.name,
+		isDefault: d.default
+	})) : [];
+}
+async function refreshCapabilities() {
+	const [mic, insertion, ctx, mute] = await Promise.all([
+		$metrix.caniuse("microphone.start").catch(() => false),
+		queryInsertionStatus(),
+		$metrix.caniuse("input.captureContext").catch(() => false),
+		$metrix.caniuse("microphone.muteOutput").catch(() => false)
+	]);
+	if (!live) return;
+	state.microphone = mic;
+	state.insertion = insertion;
+	state.inputContext = ctx;
+	state.muteAvailable = mute;
+	refreshSecrets();
+	await refreshDevices();
+	if (live) invalidate();
+}
+function syncShortcut() {
+	shortcutTask = shortcutTask.then(applyShortcut);
+	return shortcutTask;
+}
+async function applyShortcut() {
+	const wantedKey = live ? state.config.shortcut : "";
+	const wantedMode = state.config.triggerMode;
+	const hadError = state.shortcutError;
+	state.shortcutError = false;
+	if (registeredKey === wantedKey && registeredMode === wantedMode) {
+		if (hadError) invalidate();
+		return;
+	}
+	if (registeredKey) {
+		await $metrix.unregisterShortcut(registeredKey).catch(() => {});
+		registeredKey = "";
+	}
+	if (!wantedKey) {
+		if (hadError) invalidate();
+		return;
+	}
+	try {
+		if (wantedMode === "hold") await $metrix.registerHoldShortcut(wantedKey);
+		else await $metrix.registerShortcut(wantedKey);
+		registeredKey = wantedKey;
+		registeredMode = wantedMode;
+	} catch {
+		state.shortcutError = true;
+	}
+	if (live) invalidate();
+}
+async function runProviderTest() {
+	const engine = state.config.engine;
+	const apiKey = readApiKey(engine);
+	if (!apiKey) {
+		state.test = {
+			kind: "error",
+			engine,
+			message: state.zh ? "请先填写 API Key" : "API key is missing"
+		};
+		invalidate();
+		return;
+	}
+	const id = ++testSeq;
+	state.test = {
+		kind: "testing",
+		engine
+	};
+	invalidate();
+	const provider = createProvider({
+		engine,
+		geminiModel: state.config.geminiModel,
+		openaiModel: state.config.openaiModel,
+		apiKey
+	});
+	try {
+		await verifyProvider(provider, 1e4);
+		if (!live || id !== testSeq) return;
+		state.test = {
+			kind: "ok",
+			engine,
+			detail: engine === "doubao" ? state.zh ? `连接成功（${detectDoubaoPlan(apiKey) === "agent-plan" ? "Agent Plan" : "按量付费"}）` : `Connected (${detectDoubaoPlan(apiKey) === "agent-plan" ? "Agent Plan" : "Pay-as-you-go"})` : state.zh ? `连接成功（${engine === "gemini" ? state.config.geminiModel : state.config.openaiModel}）` : `Connected (${engine === "gemini" ? state.config.geminiModel : state.config.openaiModel})`
+		};
+	} catch (err) {
+		if (!live || id !== testSeq) return;
+		state.test = {
+			kind: "error",
+			engine,
+			message: formatError(err instanceof Error ? err.message : String(err), state.zh, apiKey)
+		};
+	}
+	invalidate();
+}
+var actions = {
+	setTab(tab) {
+		state.tab = tab;
+		if (tab === "dictate") refreshUsage();
+		invalidate();
+	},
+	toggleRecord() {
+		controller.toggleManual();
+	},
+	finishRecord() {
+		controller.finish();
+	},
+	cancelRecord() {
+		controller.cancel();
+	},
+	selectEngine(engine) {
+		if (state.config.engine === engine) return;
+		overrides = {
+			...overrides,
+			engine
+		};
+		saveLocalOverrides(overrides);
+		syncConfig();
+		state.test = { kind: "idle" };
+		invalidate();
+	},
+	selectGeminiModel(model) {
+		if (state.config.geminiModel === model) return;
+		overrides = {
+			...overrides,
+			geminiModel: model
+		};
+		saveLocalOverrides(overrides);
+		syncConfig();
+		state.test = { kind: "idle" };
+		invalidate();
+	},
+	selectOpenAIModel(model) {
+		if (state.config.openaiModel === model) return;
+		overrides = {
+			...overrides,
+			openaiModel: model
+		};
+		saveLocalOverrides(overrides);
+		syncConfig();
+		state.test = { kind: "idle" };
+		invalidate();
+	},
+	selectMicrophone(id, name) {
+		if (state.config.microphoneId === id && state.config.microphoneName === name) return;
+		overrides = {
+			...overrides,
+			microphoneId: id,
+			microphoneName: name
+		};
+		saveLocalOverrides(overrides);
+		syncConfig();
+		invalidate();
+	},
+	testProvider() {
+		runProviderTest();
+	},
+	copyLastResult() {
+		const text = state.lastResult?.text;
+		if (!text) return;
+		navigator.clipboard.writeText(text).then(() => $metrix.toast(state.zh ? "已复制" : "Copied"), () => $metrix.toast(state.zh ? "复制失败" : "Couldn’t copy text"));
+	},
+	clearLastResult() {
+		state.lastResult = null;
+		state.notice = "";
+		invalidate();
+	},
+	clearNotice() {
+		state.notice = "";
+		invalidate();
+	},
+	selectDay(key) {
+		state.selectedDayKey = key;
+		invalidate();
+	},
+	askClearUsage(open) {
+		state.confirmClearUsage = open;
+		invalidate();
+	},
+	confirmClearUsage() {
+		usage.clear();
+		refreshUsage();
+		state.confirmClearUsage = false;
+		invalidate();
+	},
+	openSettings(section) {
+		$metrix.settings.open({ section }).catch(() => $metrix.toast(state.zh ? "无法打开设置" : "Couldn’t open settings"));
+	},
+	openAccessibility() {
+		$metrix.settings.openSystemPermission("accessibility").catch(() => actions.openSettings("privacy"));
+	},
+	openScreenRecording() {
+		$metrix.settings.openSystemPermission("screen-recording").catch(() => actions.openSettings("privacy"));
+	}
+};
+async function start() {
+	live = true;
+	scheme?.addEventListener("change", invalidate);
+	const locale = await $metrix.system("app.locale").catch(() => navigator.language);
+	if (!live) return;
+	const nextZh = detectZh(locale);
+	if (nextZh !== state.zh) {
+		state.zh = nextZh;
+		invalidate();
+	}
+	overrides = loadLocalOverrides();
+	usage.restore();
+	refreshUsage();
+	syncConfig();
+	await Promise.all([refreshCapabilities(), syncShortcut()]);
+}
+function scheduled(env) {
+	const prevInputs = rawInputs;
+	rawInputs = env.inputs ?? {};
+	if (env.reason === "inputs-changed") {
+		controller.cancel();
+		state.test = { kind: "idle" };
+		state.notice = "";
+		let changed = false;
+		if (prevInputs.engine !== rawInputs.engine && overrides.engine) {
+			delete overrides.engine;
+			changed = true;
+		}
+		if (prevInputs.geminiModel !== rawInputs.geminiModel && overrides.geminiModel) {
+			delete overrides.geminiModel;
+			changed = true;
+		}
+		if (prevInputs.openaiModel !== rawInputs.openaiModel && overrides.openaiModel) {
+			delete overrides.openaiModel;
+			changed = true;
+		}
+		if (changed) saveLocalOverrides(overrides);
+	}
+	syncConfig();
+	refreshSecrets();
+	if (live) {
+		invalidate();
+		return syncShortcut();
+	}
+}
+function event(name, payload = {}) {
+	if (typeof payload === "string") return;
+	switch (name) {
+		case "lifecycle":
+			if (payload.type === "start") return start();
+			if (payload.type === "expand") {
+				refreshUsage();
+				return refreshCapabilities();
+			}
+			if (payload.type === "stop") {
+				live = false;
+				scheme?.removeEventListener("change", invalidate);
+				controller.dispose();
+				sounds.dispose();
+				return syncShortcut();
+			}
+			return;
+		case "inputs-changed":
+			if (payload.inputs) return scheduled({
+				inputs: payload.inputs,
+				reason: name
+			});
+			return;
+		case "shortcut":
+			if (!live) return;
+			if (payload.accelerator === "Escape") {
+				controller.cancel();
+				return;
+			}
+			if (registeredKey && payload.accelerator === registeredKey) controller.onShortcutDown();
+			return;
+		case "shortcut-release":
+			if (live && registeredKey && payload.accelerator === registeredKey) controller.onShortcutRelease();
+			return;
+		case "inputPermission":
+			if (payload.kind === "microphone" && !payload.granted) controller.interrupt();
+			if (payload.kind === "text-input" && !payload.granted) state.insertion = "disabled";
+			if (payload.kind === "input-context" && !payload.granted) state.inputContext = false;
+			return refreshCapabilities();
+		case "system":
+			if (payload.type === "microphone.interrupted") controller.interrupt(payload.token);
+			return;
+	}
+}
+function render() {
+	return view(state, actions, scheme?.matches ?? false);
+}
+var src_default = {
+	scheduled,
+	event,
+	render
+};
+export { src_default as default, event, render, scheduled };
+
+]]></script>
+</bar>

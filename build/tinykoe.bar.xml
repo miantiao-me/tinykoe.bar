@@ -1,0 +1,131 @@
+<bar protocol-version="0" min-app-version="0.5.6" id="tinykoe" title="TinyKoe" version="0.1.0"
+  description="Minimal press-to-talk dictation powered by Gemini, Doubao ASR, and OpenAI."
+  category="productivity" icon="ri:voiceprint-line" keep-alive="true" overlay="true"
+  open-mode="flyout" material="solid"
+  homepage="https://github.com/miantiao-me/tinykoe.bar" license="Apache-2.0">
+  <locale lang="zh-Hans" title="TinyKoe" description="极简按键语音听写，支持 Gemini、豆包 ASR 和 OpenAI。" />
+  <permissions>
+    <microphone />
+    <text-input />
+    <input-context />
+    <desktop feature="audio" access="control" />
+    <network origin="https://esm.sh" />
+    <network origin="https://generativelanguage.googleapis.com" />
+    <network origin="https://openspeech.bytedance.com" />
+    <network origin="https://api.openai.com" />
+  </permissions>
+  <inputs>
+    <input name="shortcut" type="shortcut" label="Dictation shortcut" default="" placeholder="Alt+Space"
+           help="Pick a standalone modifier or record a key combination. Press Esc during dictation to cancel.">
+      <locale lang="zh-Hans" label="听写快捷键" placeholder="Alt+Space"
+              help="可选择单修饰键或录制组合键。听写过程中按 Esc 随时取消。" />
+      <option value="RightAlt" label="Right Option / Alt"><locale lang="zh-Hans" label="右 Option / Alt" /></option>
+      <option value="Fn" label="Fn / Globe"><locale lang="zh-Hans" label="Fn / 地球键" /></option>
+      <option value="RightCtrl" label="Right Ctrl"><locale lang="zh-Hans" label="右 Ctrl" /></option>
+      <option value="LeftAlt" label="Left Option / Alt"><locale lang="zh-Hans" label="左 Option / Alt" /></option>
+      <option value="LeftCtrl" label="Left Ctrl"><locale lang="zh-Hans" label="左 Ctrl" /></option>
+      <option value="RightCmd" label="Right Command"><locale lang="zh-Hans" label="右 Command" /></option>
+      <option value="LeftCmd" label="Left Command"><locale lang="zh-Hans" label="左 Command" /></option>
+      <option value="RightShift" label="Right Shift"><locale lang="zh-Hans" label="右 Shift" /></option>
+      <option value="LeftShift" label="Left Shift"><locale lang="zh-Hans" label="左 Shift" /></option>
+    </input>
+    <input name="triggerMode" type="select" label="Trigger mode" default="hold"
+           help="Hold to talk ignores taps shorter than 200 ms. Double-tap starts on two quick taps and finishes on one tap.">
+      <locale lang="zh-Hans" label="触发方式"
+              help="按住模式会自动忽略短于 200 ms 的误触；双击模式快速连按两次开始、单击一次结束。" />
+      <option value="hold" label="Hold"><locale lang="zh-Hans" label="按住说话" /></option>
+      <option value="tap" label="Tap"><locale lang="zh-Hans" label="单击开始/结束" /></option>
+      <option value="double-tap" label="Double-tap"><locale lang="zh-Hans" label="双击开始" /></option>
+    </input>
+    <input name="engine" type="select" label="Speech engine" default="gemini"
+           help="Bring your own API key for Gemini, Doubao ASR, or OpenAI. You can also switch engines from the panel or tray menu.">
+      <locale lang="zh-Hans" label="语音识别引擎"
+              help="自带 Gemini、豆包 ASR 或 OpenAI API Key。也可在面板或菜单栏右键菜单中随时切换。" />
+      <option value="gemini" label="Gemini"><locale lang="zh-Hans" label="Gemini" /></option>
+      <option value="doubao" label="Doubao ASR"><locale lang="zh-Hans" label="豆包 ASR" /></option>
+      <option value="openai" label="OpenAI"><locale lang="zh-Hans" label="OpenAI" /></option>
+    </input>
+    <input name="geminiApiKey" type="secret" label="Gemini API key"
+           help="From Google AI Studio. Google does not retain dictation recordings or transcripts.">
+      <locale lang="zh-Hans" label="Gemini API Key"
+              help="在 Google AI Studio 获取。请求不会在 Google 侧留存听写记录。" />
+    </input>
+    <input name="geminiModel" type="select" label="Gemini model" default="gemini-transcribe-live-1"
+           help="Live streams text while you speak; gemini-transcribe-1 uploads audio on release at lower cost.">
+      <locale lang="zh-Hans" label="Gemini 模型"
+              help="Live 模型边说边出字；gemini-transcribe-1 松开后上传整段音频，单价更低。" />
+      <option value="gemini-transcribe-live-1" label="gemini-transcribe-live-1 (Live)">
+        <locale lang="zh-Hans" label="gemini-transcribe-live-1（实时流式）" />
+      </option>
+      <option value="gemini-transcribe-1" label="gemini-transcribe-1 (Upload)">
+        <locale lang="zh-Hans" label="gemini-transcribe-1（松开上传）" />
+      </option>
+    </input>
+    <input name="doubaoApiKey" type="secret" label="Doubao ASR API key"
+           help="Volcengine Streaming ASR 2.0 key. Keys starting with ark- automatically use Agent Plan; others use Pay-as-you-go.">
+      <locale lang="zh-Hans" label="豆包 ASR API Key"
+              help="火山引擎流式语音识别 2.0 密钥。以 ark- 开头自动走 Agent Plan，其余走按量付费。" />
+    </input>
+    <input name="openaiApiKey" type="secret" label="OpenAI API key"
+           help="From platform.openai.com. Used for gpt-live-transcribe and gpt-transcribe.">
+      <locale lang="zh-Hans" label="OpenAI API Key"
+              help="在 OpenAI 平台获取，用于 gpt-live-transcribe 与 gpt-transcribe。" />
+    </input>
+    <input name="openaiModel" type="select" label="OpenAI model" default="gpt-live-transcribe"
+           help="Live streams text while you speak; gpt-transcribe uploads audio on release for highest accuracy.">
+      <locale lang="zh-Hans" label="OpenAI 模型"
+              help="Live 模型实时出字；gpt-transcribe 松开后上传音频，准确率更高。" />
+      <option value="gpt-live-transcribe" label="gpt-live-transcribe (Live)">
+        <locale lang="zh-Hans" label="gpt-live-transcribe（实时流式）" />
+      </option>
+      <option value="gpt-transcribe" label="gpt-transcribe (Upload)">
+        <locale lang="zh-Hans" label="gpt-transcribe（松开上传）" />
+      </option>
+    </input>
+    <input name="sendWindowContext" type="bool" label="Send window context" default="true"
+           help="Sends nearby cursor text and window title to Doubao ASR and OpenAI. Never reads password fields. Requires Input Context permission.">
+      <locale lang="zh-Hans" label="发送窗口上下文"
+              help="向豆包 ASR 与 OpenAI 发送光标附近文字和窗口标题，永不读取密码框。需在隐私中开启输入上下文权限。" />
+    </input>
+    <input name="includeScreenshot" type="bool" label="Include window screenshot" default="false"
+           help="Doubao ASR only. Attaches a compressed active window screenshot when macOS Screen Recording access is granted.">
+      <locale lang="zh-Hans" label="附带窗口截图"
+              help="仅豆包 ASR 生效。需开启输入上下文与系统屏幕录制权限。" />
+    </input>
+    <input name="hotwords" type="string" multiline="true" label="Hotwords" placeholder="TinyKoe&#10;Metrix.Bar"
+           help="One term per line. Sent to Gemini, Doubao ASR, and OpenAI (inline streaming budget ~100 tokens).">
+      <locale lang="zh-Hans" label="热词列表" placeholder="TinyKoe&#10;Metrix.Bar"
+              help="每行一个词，支持 Gemini、豆包 ASR 和 OpenAI（流式接口预算约 100 tokens）。" />
+    </input>
+    <input name="spaceBetweenCJKAndLatin" type="bool" label="Space between Chinese and English" default="true"
+           help="Adds a space where CJK text touches Latin letters or digits without padding punctuation.">
+      <locale lang="zh-Hans" label="中英文自动加空格"
+              help="在中日文与英文字母或数字相邻处自动补空格，不改动标点符号。" />
+    </input>
+    <input name="pressReturnAfterPaste" type="bool" label="Press Return after insertion" default="false"
+           help="Sends Return to the same focused field 150 ms after inserting text, useful in chat apps.">
+      <locale lang="zh-Hans" label="写入后自动按回车"
+              help="文本写入原输入框 150 ms 后复核焦点并发送回车键，适合聊天场景。" />
+    </input>
+    <input name="soundEffects" type="bool" label="Sound effects" default="true"
+           help="Play subtle audio cues on start, completion, and errors.">
+      <locale lang="zh-Hans" label="提示音"
+              help="开始录音、完成写入或出错时播放轻量提示音。" />
+    </input>
+    <input name="muteWhileRecording" type="bool" label="Mute audio while recording" default="false"
+           help="Temporarily mutes the default system audio output while recording and restores it automatically.">
+      <locale lang="zh-Hans" label="录音时静音系统音频"
+              help="录音期间临时静音默认输出设备，停止或中断后由宿主自动恢复。" />
+    </input>
+  </inputs>
+  <docs>1. Add your API key for Gemini (default), Doubao ASR, or OpenAI in Settings and click Test in the Provider tab.
+2. Open Privacy (shield icon) to allow Microphone access, Text Insertion, and optionally Input Context.
+3. Choose a shortcut and trigger mode (Hold, Tap, or Double-tap), speak, and TinyKoe inserts your transcript where you are typing.
+    <locale lang="zh-Hans">1. 在设置中填入 Gemini（默认）、豆包 ASR 或 OpenAI 的 API Key，并在「引擎」页点击连通测试验证连通性。
+2. 点击顶栏盾牌图标进入「隐私」允许麦克风、写入文字及可选的输入上下文权限。
+3. 配置快捷键与触发方式（按住/单击/双击），开口说话即可将结果直接写入当前输入框。</locale>
+  </docs>
+  <script apis="app audio clipboard crypto desktop localStorage match-media shortcut websocket"><![CDATA[
+__WORKER__
+]]></script>
+</bar>
