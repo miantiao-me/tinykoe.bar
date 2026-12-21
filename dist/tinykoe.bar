@@ -1,4 +1,4 @@
-<bar protocol-version="0" min-app-version="0.5.6" id="tinykoe" title="TinyKoe" version="0.1.0"
+<bar protocol-version="0" min-app-version="0.6.0" id="tinykoe" title="TinyKoe" version="0.1.1"
   description="Minimal press-to-talk dictation powered by Gemini, Doubao ASR, and OpenAI."
   category="productivity" icon="ri:voiceprint-line" keep-alive="true" overlay="true"
   open-mode="flyout" material="solid"

@@ -21,7 +21,7 @@ Minimal press-to-talk speech dictation inside [Metrix.Bar](https://metrix.bar/).
 
 ## Install and get started
 
-Requires **Metrix.Bar 0.5.6 or later**.
+Requires **Metrix.Bar 0.6.0 or later**.
 
 1. Download [tinykoe.bar](dist/tinykoe.bar?raw=1) and import it into [Metrix.Bar](https://metrix.bar/).
 2. Open **Settings** (gear icon) and enter an API key for **Gemini** (default), **Doubao ASR**, or **OpenAI**.

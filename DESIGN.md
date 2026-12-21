@@ -2,7 +2,7 @@
 
 ## Overview
 
-TinyKoe is a minimal, privacy-first dictation dashboard for Metrix.Bar (`min-app-version="0.5.6"`). It provides press-to-talk speech-to-text using user-supplied API keys across three backends—**Gemini** (default), **Doubao ASR**, and **OpenAI**—with live captioning, cursor-targeted text insertion, and zero on-disk transcript storage.
+TinyKoe is a minimal, privacy-first dictation dashboard for Metrix.Bar (`min-app-version="0.6.0"`). It provides press-to-talk speech-to-text using user-supplied API keys across three backends—**Gemini** (default), **Doubao ASR**, and **OpenAI**—with live captioning, cursor-targeted text insertion, and zero on-disk transcript storage.
 
 ## State Machine & Trigger Gestures
 

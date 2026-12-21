@@ -21,7 +21,7 @@
 
 ## 安装与开始使用
 
-需要 **Metrix.Bar 0.5.6 或更高版本**。
+需要 **Metrix.Bar 0.6.0 或更高版本**。
 
 1. 下载 [tinykoe.bar](dist/tinykoe.bar?raw=1)，在 [Metrix.Bar](https://metrix.bar/) 中导入。
 2. 点击面板右上角齿轮图标打开**设置**，填入 **Gemini**（默认）、**豆包 ASR** 或 **OpenAI** 的 API 密钥。

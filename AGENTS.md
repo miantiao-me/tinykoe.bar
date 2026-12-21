@@ -6,13 +6,13 @@ Developer and agent instructions for `tinykoe.bar`. Keep end-user documentation 
 
 - Toolchain: project-local Vite+ (`Node.js 24`, `pnpm 12`). Run `pnpm install`, `pnpm check`, `pnpm test`, and `pnpm build` inside `tinykoe.bar/`.
 - Build output: single-file unminified bundle at `dist/tinykoe.bar` (`build.minify: false`, readable Worker JS). Track `dist/tinykoe.bar` in Git alongside source.
-- Host validation: validate every release build with `Metrix.Bar check --scheduled dist/tinykoe.bar` against Metrix.Bar `>= 0.5.6`.
+- Host validation: validate every release build with `Metrix.Bar check --scheduled dist/tinykoe.bar` against Metrix.Bar `>= 0.6.0`.
 - Publishing hygiene: keep `homepage` aligned to `https://github.com/miantiao-me/tinykoe.bar` in both `build/tinykoe.bar.xml` and `package.json`, set the GitHub repository Website URL to `https://metrix.bar`, and declare `license="Apache-2.0"` only on the root `<bar>` element alongside `LICENSE`.
 - Preview screenshots: store 2× lossless WebP previews in `docs/` rendered from isolated mock fixtures (no real API keys or transcripts) for both English (`README.md`) and Simplified Chinese (`README.zh-CN.md`), with `<picture>` light/dark sources (`dictate-*`, `provider-*` at `440 × 436 DIP`).
 
 ## Module map
 
-- `build/tinykoe.bar.xml`: manifest, `min-app-version="0.5.6"`, permissions, localized inputs, `<docs>`, and Worker template.
+- `build/tinykoe.bar.xml`: manifest, `min-app-version="0.6.0"`, permissions, localized inputs, `<docs>`, and Worker template.
 - `src/index.ts`: worker entry (`scheduled`, `event`, `render`), shortcut lifecycle, provider connectivity test, and state wiring.
 - `src/session.ts`: explicit single-session dictation state machine (`idle` → `starting` → `listening` → `draining` → `finishing` → `idle`), concurrent startup I/O, Hold/Tap/Double-tap gestures, Escape cancellation, and max-duration/timeout recovery.
 - `src/delivery.ts`: insertion permission probe, `input.insertText` delivery, clipboard fallback, and localized panel/HUD delivery feedback.
@@ -31,7 +31,7 @@ Developer and agent instructions for `tinykoe.bar`. Keep end-user documentation 
 
 - **Non-goal**: Pure BYOK official APIs only — do **not** add Doubao IME free/reverse-engineered endpoints.
 - **External dependency pinning**: Keep `fflate` externalized to `https://esm.sh/fflate@0.8.4?bundle&target=es2022` in `vite.config.ts`, `<network origin="https://esm.sh" />` in `build/tinykoe.bar.xml`, and `"fflate": "0.8.4"` in `package.json` in lockstep.
-- **Metrix.Bar `0.5.6` host contracts**:
+- **Metrix.Bar `0.6.0` host contracts**:
   - `new WebSocket(url, { headers })` (`websocket.headers`) with handshake HTTP status on `error`/`close`.
   - **Binary WebSocket frames**: `connectWebSocket()` must force `ws.binaryType = "arraybuffer"` — Google Gemini Live sends UTF-8 JSON inside binary frames, which would otherwise arrive as `Blob` in Metrix.Bar's WebSocket polyfill and silently stall `setupComplete`.
   - Standalone modifier presets (`RightAlt`, `Fn`, `LeftAlt`, `LeftCtrl`, `RightCtrl`, `LeftCmd`, `RightCmd`, `LeftShift`, `RightShift`) for `registerHoldShortcut` (Hold) and `registerShortcut` (Tap / Double-tap via `shortcut.modifierTap`), plus transient `"Escape"` binding during active sessions.
