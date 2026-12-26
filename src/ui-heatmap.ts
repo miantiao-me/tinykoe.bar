@@ -43,7 +43,7 @@ function metricColumn(label: string, value: string) {
   return h(
     "Column",
     { grow: 1, minWidth: 0, gap: 2 },
-    text(label, { fontSize: 10.5, textColor: "textMuted", ...line }),
+    text(label, { fontSize: 11, textColor: "textMuted", ...line }),
     text(value, { fontSize: 15, fontWeight: 700, fontFeatures: "tnum", ...line }),
   );
 }
@@ -75,38 +75,43 @@ export function usageSummaryStrip(state: ViewState) {
 }
 
 /** Integrated usage section embedded directly on the Dictate home screen. */
-export function usageSection(state: ViewState, actions: Actions, dark: boolean) {
+export function usageSection(state: ViewState, actions: Actions, dark: boolean, width: number) {
   const t = translate(state.zh);
   const { usageStats, heatmap, selectedDayKey } = state;
   const palette = dark ? HEATMAP_DARK : HEATMAP_LIGHT;
 
   const selectedCell = findSelectedCell(heatmap.weeks, selectedDayKey);
 
-  const CELL_SIZE = 6;
+  // Reserve 16 DIP on each side for the scroll view and 10 for the card.
+  const CELL_SIZE = width >= 428 ? 6 : width >= 375 ? 5 : 4;
+  const compact = CELL_SIZE < 6;
   const CELL_GAP = 1;
   const totalWeeks = heatmap.weeks.length;
   const gridWidth = totalWeeks * CELL_SIZE + Math.max(0, totalWeeks - 1) * CELL_GAP;
 
   const monthSpans: Array<{ label: string; weeks: number }> = [];
-  if (heatmap.months.length > 0 && heatmap.months[0].weekIndex > 0) {
-    monthSpans.push({ label: "", weeks: heatmap.months[0].weekIndex });
+  // A rolling year can start and end in the same month. Label the complete months between them.
+  const months = heatmap.months.length > 12 ? heatmap.months.slice(1) : heatmap.months;
+  if (months.length && months[0].weekIndex > 0) {
+    monthSpans.push({ label: "", weeks: months[0].weekIndex });
   }
-  for (let i = 0; i < heatmap.months.length; i++) {
-    const current = heatmap.months[i];
-    const nextWeek = heatmap.months[i + 1]?.weekIndex ?? totalWeeks;
+  const monthStep = 2;
+  for (let i = 0; i < months.length; i += monthStep) {
+    const current = months[i];
+    const nextWeek = months[i + monthStep]?.weekIndex ?? totalWeeks;
     const spanWeeks = Math.max(0, nextWeek - current.weekIndex);
     monthSpans.push({
-      label: spanWeeks >= 3 ? monthText(current.month, state.zh) : "",
+      label: spanWeeks * (CELL_SIZE + CELL_GAP) >= 36 ? monthText(current.month, state.zh) : "",
       weeks: spanWeeks,
     });
   }
 
   return h(
     "Column",
-    { fillWidth: true, gap: 10 },
+    { fillWidth: true, gap: 8 },
     usageSummaryStrip(state),
     surfaceGroup(
-      { padding: [10, 12], gap: 7 },
+      { padding: [8, compact ? 9 : 12], gap: 6 },
       row(
         { fillWidth: true, gap: 6 },
         text(t("Activity", "听写活跃"), { fontSize: 12, fontWeight: 600 }),
@@ -114,7 +119,22 @@ export function usageSection(state: ViewState, actions: Actions, dark: boolean) 
           state.zh
             ? `· 活跃 ${heatmap.activeDays} 天`
             : `· ${plural(heatmap.activeDays, "active day")}`,
-          { fontSize: 11, textColor: "textMuted", fontFeatures: "tnum", grow: 1, ...line },
+          {
+            fontSize: 11,
+            textColor: "textMuted",
+            fontFeatures: "tnum",
+            grow: 1,
+            minWidth: 0,
+            wrap: true,
+          },
+        ),
+        row(
+          { gap: 3, shrink: 0 },
+          text(t("Less", "少"), { fontSize: 11, textColor: "textMuted" }),
+          ...palette.map((color) =>
+            h("Box", { width: 7, height: 7, radius: 1.5, background: color }),
+          ),
+          text(t("More", "多"), { fontSize: 11, textColor: "textMuted" }),
         ),
         usageStats.totalChars > 0 &&
           tool(
@@ -125,7 +145,6 @@ export function usageSection(state: ViewState, actions: Actions, dark: boolean) 
             24,
           ),
       ),
-      // 53 columns × (6 DIP cell + 1 DIP gap) = 370 DIP, crisp integer pixels at 2x inside 440 DIP.
       h(
         "Column",
         { fillWidth: true, alignItems: "center", gap: 3 },
@@ -137,9 +156,9 @@ export function usageSection(state: ViewState, actions: Actions, dark: boolean) 
             const spanWidth = span.weeks * (CELL_SIZE + CELL_GAP) - (isLast ? CELL_GAP : 0);
             return h(
               "Box",
-              { width: Math.max(0, spanWidth), height: 13, alignItems: "start" },
+              { width: Math.max(0, spanWidth), height: 15, alignItems: "start" },
               span.label
-                ? text(span.label, { fontSize: 9, textColor: "textMuted", singleLine: true })
+                ? text(span.label, { fontSize: 11, textColor: "textMuted", singleLine: true })
                 : null,
             );
           }),
@@ -180,30 +199,18 @@ export function usageSection(state: ViewState, actions: Actions, dark: boolean) 
           ),
         ),
       ),
-      row(
-        { fillWidth: true, paddingTop: 1 },
+      text(
         selectedCell
-          ? text(formatDayDetail(selectedCell, state.zh), {
-              fontSize: 10.5,
-              textColor: "textMuted",
-              fontFeatures: "tnum",
-              grow: 1,
-              ...line,
-            })
-          : text(t("Click any day for details.", "点击任意日期查看明细。"), {
-              fontSize: 10.5,
-              textColor: "textMuted",
-              grow: 1,
-              ...line,
-            }),
-        row(
-          { gap: 3, shrink: 0 },
-          text(t("Less", "少"), { fontSize: 9.5, textColor: "textMuted" }),
-          ...palette.map((color) =>
-            h("Box", { width: 6.5, height: 6.5, radius: 1.5, background: color }),
-          ),
-          text(t("More", "多"), { fontSize: 9.5, textColor: "textMuted" }),
-        ),
+          ? formatDayDetail(selectedCell, state.zh)
+          : t("Click any day for details.", "点击任意日期查看明细。"),
+        {
+          fontSize: 11,
+          textColor: "textMuted",
+          fontFeatures: "tnum",
+          fillWidth: true,
+          textAlign: "center",
+          wrap: true,
+        },
       ),
     ),
   );

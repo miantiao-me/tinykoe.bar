@@ -69,8 +69,20 @@ function collectUIViolations(root: Node | null | undefined): string[] {
   return issues;
 }
 
-function collectTrayViolations(menu: Array<{ separator?: boolean; items?: unknown[] }>): string[] {
+interface MenuItem {
+  id?: string;
+  icon?: string;
+  separator?: boolean;
+  items?: MenuItem[];
+}
+
+function collectTrayViolations(menu: MenuItem[]): string[] {
   const issues: string[] = [];
+  for (const item of menu) {
+    if (item.separator) continue;
+    if (!item.id || !item.icon?.startsWith("ri:")) issues.push(`invalid menu item: ${item.id}`);
+    if (item.items) issues.push(...collectTrayViolations(item.items));
+  }
   if (menu.length === 0) issues.push("empty tray menu");
   if (menu[0]?.separator) issues.push("leading tray separator");
   if (menu.at(-1)?.separator) issues.push("trailing tray separator");
@@ -153,6 +165,7 @@ test("all panels, tabs, and overlay states satisfy UI & tooltip contracts in lig
       microphone: false,
       notice: "Allow microphone access in Privacy settings.",
     },
+    { config: resolveConfig({}, { microphoneId: "offline" }) },
     // Populated dictate + lastResult
     { lastResult: { text: "Hello TinyKoe 世界", status: "pasted" } },
     // Listening with live captions + HUD
@@ -193,6 +206,16 @@ test("all panels, tabs, and overlay states satisfy UI & tooltip contracts in lig
       for (const scenario of scenarios) {
         const { state, actions } = createFixture({ ...scenario, zh });
         const rendered = view(state, actions, dark);
+        expect(rendered.panel.props.safeArea).toBeUndefined();
+        expect(rendered.panel.children[0]).toMatchObject({
+          type: "Column",
+          props: { safeArea: true },
+        });
+        for (const node of walk(rendered.panel)) {
+          if (node.type === "Text" && Number(node.props.fontSize) < 11) {
+            allIssues.push(`undersized text: ${String(node.props.text)}`);
+          }
+        }
         allIssues.push(
           ...collectUIViolations(rendered.panel),
           ...collectUIViolations(rendered.overlay),
@@ -202,6 +225,52 @@ test("all panels, tabs, and overlay states satisfy UI & tooltip contracts in lig
     }
   }
   expect(allIssues).toEqual([]);
+});
+
+test("narrow panels keep settings and all 53 weeks accessible across languages and themes", () => {
+  for (const zh of [false, true]) {
+    for (const dark of [false, true]) {
+      const { state, actions } = createFixture({ zh });
+      const openSettings = vi.spyOn(actions, "openSettings");
+      for (const [width, gridWidth] of [
+        [440, 370],
+        [320, 264],
+        [375, 317],
+        [440, 370],
+      ]) {
+        const panel = view(state, actions, dark, width).panel;
+        const nodes = walk(panel);
+        const settings = nodes.find((n) => n.props.label === (zh ? "设置" : "Settings"));
+        expect(settings).toBeDefined();
+        (settings!.props.onClick as () => void)();
+        expect(openSettings).toHaveBeenCalledWith("inputs");
+        expect(visibleText(panel).includes("TinyKoe")).toBe(width >= 380);
+        const grid = nodes.find((n) => n.type === "Row" && n.children.length === 53);
+        expect(Number(grid?.props.width)).toBeLessThanOrEqual(width - 52);
+        expect(grid?.children.every((week) => week.children.length === 7)).toBe(true);
+        expect(grid?.props.width).toBe(gridWidth);
+        const months = nodes.find(
+          (n) => n.type === "Row" && n.props.width === gridWidth && n !== grid,
+        );
+        expect(visibleText(months!)).toBe(
+          zh ? "1月 3月 5月 7月 9月 11月" : "Jan Mar May Jul Sep Nov",
+        );
+        expect(panel.children[0]).toMatchObject({ props: { maxHeight: 500 } });
+        const scroll = nodes.find((n) => n.type === "Scroll" && n.props.key === "dictate-scroll");
+        expect(scroll?.props.minHeight).toBe(0);
+        const content = walk(scroll);
+        const date = content.find(
+          (n) => n.type === "Text" && String(n.props.text).startsWith(state.selectedDayKey),
+        );
+        expect(date?.props).toMatchObject({ wrap: true, fillWidth: true });
+        const legend = content.findIndex((n) => n.props.text === (zh ? "少" : "Less"));
+        expect(legend).toBeGreaterThan(0);
+        expect(legend).toBeLessThan(content.indexOf(grid!));
+        expect(content.indexOf(date!)).toBeGreaterThan(content.indexOf(grid!));
+        expect(visibleText(scroll!).includes(zh ? "录音" : "Record")).toBe(false);
+      }
+    }
+  }
 });
 
 test("clear usage confirmation dialog defaults focus to Cancel and closes on Escape", () => {

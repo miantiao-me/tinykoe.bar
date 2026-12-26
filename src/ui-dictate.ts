@@ -79,7 +79,8 @@ function quickControlStrip(state: ViewState, actions: Actions) {
           fontSize: 12,
           textColor: state.shortcutError ? "danger" : "text",
           grow: 1,
-          ...line,
+          minWidth: 0,
+          wrap: true,
         }),
         h(
           "Box",
@@ -200,7 +201,7 @@ function permissionRow(state: ViewState, actions: Actions) {
   return null;
 }
 
-export function dictateView(state: ViewState, actions: Actions, dark: boolean) {
+export function dictateView(state: ViewState, actions: Actions, dark: boolean, width: number) {
   const t = translate(state.zh);
   const activeEngine = state.config.engine;
   const modelText = activeModelLabel(
@@ -257,7 +258,7 @@ export function dictateView(state: ViewState, actions: Actions, dark: boolean) {
 
   return h(
     "Scroll",
-    { key: "dictate-scroll", ...body, padding: [12, 16, 12, 16], gap: 12 },
+    { key: "dictate-scroll", ...body, padding: [8, 16], gap: 8 },
     quickControlStrip(state, actions),
     permissionRow(state, actions),
     state.lastResult
@@ -300,6 +301,6 @@ export function dictateView(state: ViewState, actions: Actions, dark: boolean) {
           ),
           usageSummaryStrip(state),
         )
-      : usageSection(state, actions, dark),
+      : usageSection(state, actions, dark, width),
   );
 }

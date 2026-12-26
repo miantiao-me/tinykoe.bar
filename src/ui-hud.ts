@@ -194,6 +194,7 @@ export function trayView(state: ViewState, actions: Actions) {
   const micItems = [
     {
       id: "mic-default",
+      icon: "ri:mic-line",
       label: t("System Default", "系统默认"),
       radio: true,
       checked: pickedID === "",
@@ -203,6 +204,7 @@ export function trayView(state: ViewState, actions: Actions) {
       ? [
           {
             id: `mic-offline-${pickedID}`,
+            icon: "ri:mic-off-line",
             label: `${pickedName || pickedID} ${t("(not connected)", "（未连接）")}`,
             radio: true,
             checked: true,
@@ -212,6 +214,7 @@ export function trayView(state: ViewState, actions: Actions) {
       : []),
     ...state.devices.map((device) => ({
       id: `mic-${device.id}`,
+      icon: "ri:mic-line",
       label: device.isDefault ? `${device.name} ${t("(Default)", "（默认）")}` : device.name,
       radio: true,
       checked: pickedID === device.id,
@@ -238,20 +241,24 @@ export function trayView(state: ViewState, actions: Actions) {
       { separator: true },
       {
         id: "shortcut-summary",
+        icon: "ri:keyboard-line",
         label: shortcutInfo,
         disabled: true,
       },
       {
         id: "today-summary",
+        icon: "ri:bar-chart-line",
         label: statsSummary,
         disabled: true,
       },
       { separator: true },
       {
         id: "engine-menu",
+        icon: "ri:cpu-line",
         label: t("Engine", "语音引擎"),
         items: (["gemini", "doubao", "openai"] as const).map((eng) => ({
           id: `engine-${eng}`,
+          icon: "ri:voiceprint-line",
           label: engineLabel(eng, state.zh),
           radio: true,
           checked: state.config.engine === eng,
@@ -260,17 +267,20 @@ export function trayView(state: ViewState, actions: Actions) {
       },
       {
         id: "mic-menu",
+        icon: "ri:mic-line",
         label: t("Microphone", "麦克风"),
         items: micItems,
       },
       { separator: true },
       {
         id: "open-privacy",
+        icon: "ri:shield-keyhole-line",
         label: t("Privacy Settings…", "隐私设置…"),
         onClick: () => actions.openSettings("privacy"),
       },
       {
         id: "open-settings",
+        icon: "ri:settings-3-line",
         label: t("Settings…", "设置…"),
         onClick: () => actions.openSettings("inputs"),
       },

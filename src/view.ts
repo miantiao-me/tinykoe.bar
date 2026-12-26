@@ -80,7 +80,7 @@ function footerBar(state: ViewState, actions: Actions) {
   );
 }
 
-export function view(state: ViewState, actions: Actions, dark: boolean) {
+export function view(state: ViewState, actions: Actions, dark: boolean, width = 440) {
   const t = translate(state.zh);
   const idle = state.phase === "idle";
   const showProvider = state.tab === "provider" && idle;
@@ -100,11 +100,17 @@ export function view(state: ViewState, actions: Actions, dark: boolean) {
       },
       h(
         "Column",
-        { ...body, maxWidth: 560 },
+        {
+          ...body,
+          safeArea: true,
+          maxWidth: 560,
+          ...(!showProvider && idle && !state.lastResult ? { maxHeight: 500 } : {}),
+        },
         row(
           { fillWidth: true, shrink: 0, padding: [10, 14, 10, 16], gap: 8, minHeight: 48 },
           icon("voiceprint-line", 18, "accent"),
-          text("TinyKoe", { fontSize: 14.5, fontWeight: 700, shrink: 0 }),
+          (!idle || width >= 380) &&
+            text("TinyKoe", { fontSize: 14.5, fontWeight: 700, shrink: 0 }),
           h("Spacer"),
           idle && headerSegment(state, actions),
           h("Spacer"),
@@ -134,7 +140,7 @@ export function view(state: ViewState, actions: Actions, dark: boolean) {
             ),
             divider(),
           ),
-        showProvider ? providerView(state, actions) : dictateView(state, actions, dark),
+        showProvider ? providerView(state, actions) : dictateView(state, actions, dark, width),
         // Only show the dictation footer on the Dictate screen or while actively recording.
         (!showProvider || !idle) && footerBar(state, actions),
         state.confirmClearUsage &&

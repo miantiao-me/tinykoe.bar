@@ -1,4 +1,4 @@
-<bar protocol-version="0" min-app-version="0.6.0" id="tinykoe" title="TinyKoe" version="0.1.1"
+<bar protocol-version="0" min-app-version="0.6.0" id="tinykoe" title="TinyKoe" version="0.1.2"
   description="Minimal press-to-talk dictation powered by Gemini, Doubao ASR, and OpenAI."
   category="productivity" icon="ri:voiceprint-line" keep-alive="true" overlay="true"
   open-mode="flyout" material="solid"
@@ -2628,7 +2628,7 @@ function metricColumn(label, value) {
 		minWidth: 0,
 		gap: 2
 	}, text(label, {
-		fontSize: 10.5,
+		fontSize: 11,
 		textColor: "textMuted",
 		...line
 	}), text(value, {
@@ -2650,35 +2650,38 @@ function usageSummaryStrip(state) {
 	}, metricColumn(t("Today", "今日"), state.zh ? `${usageStats.todayChars.toLocaleString()} 字` : usageStats.todayChars.toLocaleString()), metricColumn(t("Total", "累计"), state.zh ? `${usageStats.totalChars.toLocaleString()} 字` : usageStats.totalChars.toLocaleString()), metricColumn(t("Time", "时长"), formatSpeakingTime(usageStats.totalSeconds, state.zh)), metricColumn(t("Streak", "连续"), state.zh ? `${usageStats.streakDays} 天` : `${usageStats.streakDays}d`));
 }
 /** Integrated usage section embedded directly on the Dictate home screen. */
-function usageSection(state, actions, dark) {
+function usageSection(state, actions, dark, width) {
 	const t = translate(state.zh);
 	const { usageStats, heatmap, selectedDayKey } = state;
 	const palette = dark ? HEATMAP_DARK : HEATMAP_LIGHT;
 	const selectedCell = findSelectedCell(heatmap.weeks, selectedDayKey);
-	const CELL_SIZE = 6;
+	const CELL_SIZE = width >= 428 ? 6 : width >= 375 ? 5 : 4;
+	const compact = CELL_SIZE < 6;
 	const CELL_GAP = 1;
 	const totalWeeks = heatmap.weeks.length;
 	const gridWidth = totalWeeks * CELL_SIZE + Math.max(0, totalWeeks - 1) * CELL_GAP;
 	const monthSpans = [];
-	if (heatmap.months.length > 0 && heatmap.months[0].weekIndex > 0) monthSpans.push({
+	const months = heatmap.months.length > 12 ? heatmap.months.slice(1) : heatmap.months;
+	if (months.length && months[0].weekIndex > 0) monthSpans.push({
 		label: "",
-		weeks: heatmap.months[0].weekIndex
+		weeks: months[0].weekIndex
 	});
-	for (let i = 0; i < heatmap.months.length; i++) {
-		const current = heatmap.months[i];
-		const nextWeek = heatmap.months[i + 1]?.weekIndex ?? totalWeeks;
+	const monthStep = 2;
+	for (let i = 0; i < months.length; i += monthStep) {
+		const current = months[i];
+		const nextWeek = months[i + monthStep]?.weekIndex ?? totalWeeks;
 		const spanWeeks = Math.max(0, nextWeek - current.weekIndex);
 		monthSpans.push({
-			label: spanWeeks >= 3 ? monthText(current.month, state.zh) : "",
+			label: spanWeeks * (CELL_SIZE + CELL_GAP) >= 36 ? monthText(current.month, state.zh) : "",
 			weeks: spanWeeks
 		});
 	}
 	return h("Column", {
 		fillWidth: true,
-		gap: 10
+		gap: 8
 	}, usageSummaryStrip(state), surfaceGroup({
-		padding: [10, 12],
-		gap: 7
+		padding: [8, compact ? 9 : 12],
+		gap: 6
 	}, row({
 		fillWidth: true,
 		gap: 6
@@ -2690,8 +2693,23 @@ function usageSection(state, actions, dark) {
 		textColor: "textMuted",
 		fontFeatures: "tnum",
 		grow: 1,
-		...line
-	}), usageStats.totalChars > 0 && tool("delete-bin-line", t("Clear usage statistics", "清空用量统计"), () => actions.askClearUsage(true), t("Clear usage statistics", "清空用量统计"), 24)), h("Column", {
+		minWidth: 0,
+		wrap: true
+	}), row({
+		gap: 3,
+		shrink: 0
+	}, text(t("Less", "少"), {
+		fontSize: 11,
+		textColor: "textMuted"
+	}), ...palette.map((color) => h("Box", {
+		width: 7,
+		height: 7,
+		radius: 1.5,
+		background: color
+	})), text(t("More", "多"), {
+		fontSize: 11,
+		textColor: "textMuted"
+	})), usageStats.totalChars > 0 && tool("delete-bin-line", t("Clear usage statistics", "清空用量统计"), () => actions.askClearUsage(true), t("Clear usage statistics", "清空用量统计"), 24)), h("Column", {
 		fillWidth: true,
 		alignItems: "center",
 		gap: 3
@@ -2701,13 +2719,13 @@ function usageSection(state, actions, dark) {
 		alignItems: "center"
 	}, ...monthSpans.map((span, idx) => {
 		const isLast = idx === monthSpans.length - 1;
-		const spanWidth = span.weeks * 7 - (isLast ? CELL_GAP : 0);
+		const spanWidth = span.weeks * (CELL_SIZE + CELL_GAP) - (isLast ? CELL_GAP : 0);
 		return h("Box", {
 			width: Math.max(0, spanWidth),
-			height: 13,
+			height: 15,
 			alignItems: "start"
 		}, span.label ? text(span.label, {
-			fontSize: 9,
+			fontSize: 11,
 			textColor: "textMuted",
 			singleLine: true
 		}) : null);
@@ -2740,35 +2758,14 @@ function usageSection(state, actions, dark) {
 			pressed: { opacity: .65 },
 			onClick: () => actions.selectDay(cell.key)
 		});
-	}))))), row({
-		fillWidth: true,
-		paddingTop: 1
-	}, selectedCell ? text(formatDayDetail(selectedCell, state.zh), {
-		fontSize: 10.5,
+	}))))), text(selectedCell ? formatDayDetail(selectedCell, state.zh) : t("Click any day for details.", "点击任意日期查看明细。"), {
+		fontSize: 11,
 		textColor: "textMuted",
 		fontFeatures: "tnum",
-		grow: 1,
-		...line
-	}) : text(t("Click any day for details.", "点击任意日期查看明细。"), {
-		fontSize: 10.5,
-		textColor: "textMuted",
-		grow: 1,
-		...line
-	}), row({
-		gap: 3,
-		shrink: 0
-	}, text(t("Less", "少"), {
-		fontSize: 9.5,
-		textColor: "textMuted"
-	}), ...palette.map((color) => h("Box", {
-		width: 6.5,
-		height: 6.5,
-		radius: 1.5,
-		background: color
-	})), text(t("More", "多"), {
-		fontSize: 9.5,
-		textColor: "textMuted"
-	})))));
+		fillWidth: true,
+		textAlign: "center",
+		wrap: true
+	})));
 }
 // src/ui-dictate.ts
 function deliveryBadgeLabel(status, zh) {
@@ -2807,7 +2804,8 @@ function quickControlStrip(state, actions) {
 		fontSize: 12,
 		textColor: state.shortcutError ? "danger" : "text",
 		grow: 1,
-		...line
+		minWidth: 0,
+		wrap: true
 	}), h("Box", {
 		padding: [3, 8],
 		minHeight: 24,
@@ -2909,7 +2907,7 @@ function permissionRow(state, actions) {
 	}
 	return null;
 }
-function dictateView(state, actions, dark) {
+function dictateView(state, actions, dark, width) {
 	const t = translate(state.zh);
 	const activeEngine = state.config.engine;
 	const modelText = activeModelLabel(activeEngine, state.config.geminiModel, state.config.openaiModel, state.doubaoPlan, state.zh);
@@ -2952,13 +2950,8 @@ function dictateView(state, actions, dark) {
 	return h("Scroll", {
 		key: "dictate-scroll",
 		...body,
-		padding: [
-			12,
-			16,
-			12,
-			16
-		],
-		gap: 12
+		padding: [8, 16],
+		gap: 8
 	}, quickControlStrip(state, actions), permissionRow(state, actions), state.lastResult ? h("Column", {
 		fillWidth: true,
 		gap: 12
@@ -2980,7 +2973,7 @@ function dictateView(state, actions, dark) {
 		wrap: true,
 		selectable: true,
 		selectionColor: "selection"
-	})), usageSummaryStrip(state)) : usageSection(state, actions, dark));
+	})), usageSummaryStrip(state)) : usageSection(state, actions, dark, width));
 }
 // src/ui-hud.ts
 function levelMeter(state, bars = 15) {
@@ -3124,6 +3117,7 @@ function trayView(state, actions) {
 	const micItems = [
 		{
 			id: "mic-default",
+			icon: "ri:mic-line",
 			label: t("System Default", "系统默认"),
 			radio: true,
 			checked: pickedID === "",
@@ -3131,6 +3125,7 @@ function trayView(state, actions) {
 		},
 		...pickedID && !connected ? [{
 			id: `mic-offline-${pickedID}`,
+			icon: "ri:mic-off-line",
 			label: `${pickedName || pickedID} ${t("(not connected)", "（未连接）")}`,
 			radio: true,
 			checked: true,
@@ -3138,6 +3133,7 @@ function trayView(state, actions) {
 		}] : [],
 		...state.devices.map((device) => ({
 			id: `mic-${device.id}`,
+			icon: "ri:mic-line",
 			label: device.isDefault ? `${device.name} ${t("(Default)", "（默认）")}` : device.name,
 			radio: true,
 			checked: pickedID === device.id,
@@ -3159,17 +3155,20 @@ function trayView(state, actions) {
 			{ separator: true },
 			{
 				id: "shortcut-summary",
+				icon: "ri:keyboard-line",
 				label: shortcutInfo,
 				disabled: true
 			},
 			{
 				id: "today-summary",
+				icon: "ri:bar-chart-line",
 				label: statsSummary,
 				disabled: true
 			},
 			{ separator: true },
 			{
 				id: "engine-menu",
+				icon: "ri:cpu-line",
 				label: t("Engine", "语音引擎"),
 				items: [
 					"gemini",
@@ -3177,6 +3176,7 @@ function trayView(state, actions) {
 					"openai"
 				].map((eng) => ({
 					id: `engine-${eng}`,
+					icon: "ri:voiceprint-line",
 					label: engineLabel(eng, state.zh),
 					radio: true,
 					checked: state.config.engine === eng,
@@ -3185,17 +3185,20 @@ function trayView(state, actions) {
 			},
 			{
 				id: "mic-menu",
+				icon: "ri:mic-line",
 				label: t("Microphone", "麦克风"),
 				items: micItems
 			},
 			{ separator: true },
 			{
 				id: "open-privacy",
+				icon: "ri:shield-keyhole-line",
 				label: t("Privacy Settings…", "隐私设置…"),
 				onClick: () => actions.openSettings("privacy")
 			},
 			{
 				id: "open-settings",
+				icon: "ri:settings-3-line",
 				label: t("Settings…", "设置…"),
 				onClick: () => actions.openSettings("inputs")
 			}
@@ -3460,7 +3463,7 @@ function footerBar(state, actions) {
 		primary: true
 	})));
 }
-function view(state, actions, dark) {
+function view(state, actions, dark, width = 440) {
 	const t = translate(state.zh);
 	const idle = state.phase === "idle";
 	const showProvider = state.tab === "provider" && idle;
@@ -3476,7 +3479,9 @@ function view(state, actions, dark) {
 			alignItems: "center"
 		}, h("Column", {
 			...body,
-			maxWidth: 560
+			safeArea: true,
+			maxWidth: 560,
+			...!showProvider && idle && !state.lastResult ? { maxHeight: 500 } : {}
 		}, row({
 			fillWidth: true,
 			shrink: 0,
@@ -3488,7 +3493,7 @@ function view(state, actions, dark) {
 			],
 			gap: 8,
 			minHeight: 48
-		}, icon("voiceprint-line", 18, "accent"), text("TinyKoe", {
+		}, icon("voiceprint-line", 18, "accent"), (!idle || width >= 380) && text("TinyKoe", {
 			fontSize: 14.5,
 			fontWeight: 700,
 			shrink: 0
@@ -3510,7 +3515,7 @@ function view(state, actions, dark) {
 			wrap: true,
 			minWidth: 0,
 			grow: 1
-		}), tool("close-line", t("Dismiss", "关闭"), () => actions.clearNotice(), void 0, 24)), divider()), showProvider ? providerView(state, actions) : dictateView(state, actions, dark), (!showProvider || !idle) && footerBar(state, actions), state.confirmClearUsage && confirmDialog(state.zh, t("Clear usage statistics?", "清空用量统计？"), t("All daily counts, speaking time, and streak history will be removed from this device.", "将清除本机保存的所有每日字数、说话时长和连续天数记录。"), t("Clear", "清空"), (ok) => ok ? actions.confirmClearUsage() : actions.askClearUsage(false), true))),
+		}), tool("close-line", t("Dismiss", "关闭"), () => actions.clearNotice(), void 0, 24)), divider()), showProvider ? providerView(state, actions) : dictateView(state, actions, dark, width), (!showProvider || !idle) && footerBar(state, actions), state.confirmClearUsage && confirmDialog(state.zh, t("Clear usage statistics?", "清空用量统计？"), t("All daily counts, speaking time, and streak history will be removed from this device.", "将清除本机保存的所有每日字数、说话时长和连续天数记录。"), t("Clear", "清空"), (ok) => ok ? actions.confirmClearUsage() : actions.askClearUsage(false), true))),
 		...hud && { overlay: hud }
 	};
 }
@@ -3883,8 +3888,8 @@ function event(name, payload = {}) {
 			return;
 	}
 }
-function render() {
-	return view(state, actions, scheme?.matches ?? false);
+function render(env = {}) {
+	return view(state, actions, scheme?.matches ?? false, env.viewport?.width);
 }
 var src_default = {
 	scheduled,

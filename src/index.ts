@@ -427,8 +427,8 @@ export function event(name: string, payload: EventPayload | string = {}) {
   }
 }
 
-export function render() {
-  return view(state, actions, scheme?.matches ?? false);
+export function render(env: { viewport?: { width: number } } = {}) {
+  return view(state, actions, scheme?.matches ?? false, env.viewport?.width);
 }
 
 export default { scheduled, event, render };
